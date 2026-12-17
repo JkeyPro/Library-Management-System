@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Windows.Forms;
+using LibraryManagementSystem.DBContext;
 using LibraryManagementSystem.Models;
 using LibraryManagementSystem.Services;
 
@@ -8,269 +10,212 @@ namespace LibraryManagementSystem
 {
     public partial class CategoriesForm : Form
     {
-        private List<CategoryEntry> tempCategories = new List<CategoryEntry>();
-        private readonly CategoryService categoryService = new CategoryService();
-        private int nextCategoryId = 1;
+        private readonly CategoryService categoryService = new CategoryService(new CategoryRepository());
+        private List<Category> categories = new List<Category>();
 
         public CategoriesForm()
         {
             InitializeComponent();
             UiTheme.Apply(this);
+            BuildCardLayout();
+            txtSearch.TextChanged += txtSearch_TextChanged;
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e) { SearchCategories(false); }
+
+        private void BuildCardLayout()
+        {
+            SuspendLayout();
+            Controls.Clear();
+            BackColor = UiTheme.WarmOffWhite;
+            pnlHeader.Dock = DockStyle.Fill;
+            pnlHeader.BackColor = Color.Transparent;
+            pnlHeader.BorderStyle = BorderStyle.None;
+            lblTitle.Location = new Point(0, 0);
+            lblTitle.ForeColor = UiTheme.Navy;
+            lblSubtitle.Text = "Organize and manage book categories";
+            lblSubtitle.ForeColor = UiTheme.Navy;
+            lblSubtitle.Location = new Point(2, 42);
+            pnlHeader.Resize += (s, e) =>
+            {
+                btnAddCategory.Location = new Point(pnlHeader.ClientSize.Width - btnAddCategory.Width, 8);
+                btnSearch.Location = new Point(btnAddCategory.Left - btnSearch.Width - 8, 8);
+                txtSearch.Location = new Point(btnSearch.Left - txtSearch.Width - 8, 9);
+            };
+
+             pnlCategoryForm.Visible = false;
+             pnlCategoryFormTitle.Visible = false;
+
+            CardPanel listCard = new CardPanel { Dock = DockStyle.Fill, BackColor = UiTheme.WarmOffWhite, CardColor = Color.White, CornerRadius = 12, ShowShadow = true };
+            pnlGridTitle.Dock = DockStyle.Top;
+            pnlGridTitle.BackColor = Color.White;
+            pnlGridTitle.BorderStyle = BorderStyle.None;
+            dgvCategories.Dock = DockStyle.Fill;
+            dgvCategories.BorderStyle = BorderStyle.None;
+            dgvCategories.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            listCard.Controls.Add(dgvCategories);
+            listCard.Controls.Add(pnlGridTitle);
+
+             TableLayoutPanel body = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0, 8, 0, 0) };
+             body.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+             body.Controls.Add(listCard, 0, 0);
+
+            TableLayoutPanel page = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(18), BackColor = Color.Transparent };
+            page.RowStyles.Add(new RowStyle(SizeType.Absolute, 72F));
+            page.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            page.Controls.Add(pnlHeader, 0, 0);
+            page.Controls.Add(body, 0, 1);
+            Controls.Add(page);
+            ResumeLayout(true);
         }
 
         private void CategoriesForm_Load(object sender, EventArgs e)
         {
-            // Initialize the form
-            InitializeComboBoxes();
-            DisplayEmptyState();
+            cmbStatus.Items.Clear();
+            cmbStatus.Items.AddRange(new object[] { "Active", "Inactive" });
+            cmbStatus.SelectedItem = "Active";
+            LoadCategories();
         }
 
-        private void InitializeComboBoxes()
+        private void LoadCategories()
         {
-            // Add status options to combo box
-            cmbStatus.Items.AddRange(new string[] { "Active", "Inactive" });
-            cmbStatus.SelectedIndex = 0; // Default to Active
-        }
-
-        private void DisplayEmptyState()
-        {
-            // Display empty state message
-            dgvCategories.DataSource = null;
-            dgvCategories.Rows.Clear();
-            dgvCategories.Rows.Add("No categories available. Click 'Add Category' to create a new entry.");
+            try
+            {
+                categories = categoryService.GetAll();
+                RefreshDataGrid();
+            }
+            catch (Exception exception) { DisplayError("Load Categories", exception); }
         }
 
         private void RefreshDataGrid()
         {
-            // Refresh the DataGridView with current categories
             dgvCategories.DataSource = null;
             dgvCategories.Rows.Clear();
-
-            if (tempCategories.Count == 0)
+            if (categories.Count == 0)
             {
-                DisplayEmptyState();
+                dgvCategories.Rows.Add("No categories available. Click 'Add Category' to create a new entry.");
+                return;
             }
-            else
-            {
-                foreach (CategoryEntry category in tempCategories)
-                {
-                    dgvCategories.Rows.Add(
-                        category.CategoryId,
-                        category.CategoryName,
-                        category.Description,
-                        category.Status
-                    );
-                }
-            }
+            foreach (Category category in categories)
+                dgvCategories.Rows.Add(category.CategoryId, category.CategoryName, category.Description, category.Status);
         }
 
         private void btnSearch_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtSearch.Text))
-            {
-                MessageBox.Show("Please enter a search term.", "Search", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+            SearchCategories(true);
+        }
 
-            string searchTerm = txtSearch.Text.ToLower();
-            dgvCategories.DataSource = null;
-            dgvCategories.Rows.Clear();
-
-            bool found = false;
-            foreach (CategoryEntry category in tempCategories)
+        private void SearchCategories(bool notify)
+        {
+            try
             {
-                if (category.CategoryName.ToLower().Contains(searchTerm) || 
-                    category.Description.ToLower().Contains(searchTerm))
-                {
-                    dgvCategories.Rows.Add(
-                        category.CategoryId,
-                        category.CategoryName,
-                        category.Description,
-                        category.Status
-                    );
-                    found = true;
-                }
-            }
-
-            if (!found)
-            {
-                MessageBox.Show("No categories found matching your search.", "Search Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                categories = string.IsNullOrWhiteSpace(txtSearch.Text) ? categoryService.GetAll() : categoryService.Search(txtSearch.Text.Trim());
                 RefreshDataGrid();
+                if (notify && categories.Count == 0) MessageBox.Show("No categories found matching your search.", "Search Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            catch (Exception exception) { DisplayError("Search Categories", exception); }
         }
 
         private void btnAddCategory_Click(object sender, EventArgs e)
         {
-            ClearFields();
-            MessageBox.Show("Form cleared and ready for new category entry.\n\nNote: Changes are temporary and will not persist after closing.", 
-                "Add Category", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            using (CategoryDialog dialog = new CategoryDialog(categoryService))
+                if (dialog.ShowDialog(this) == DialogResult.OK) LoadCategories();
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            // Validate required fields
-            if (string.IsNullOrWhiteSpace(txtCategoryName.Text))
+            if (string.IsNullOrWhiteSpace(txtCategoryName.Text) || cmbStatus.SelectedIndex < 0)
             {
-                MessageBox.Show("Please enter Category Name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtCategoryName.Focus();
+                MessageBox.Show("Category name and status are required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            if (cmbStatus.SelectedIndex < 0)
-            {
-                MessageBox.Show("Please select a Status.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                cmbStatus.Focus();
-                return;
-            }
-
-            // Create new category entry
-            CategoryEntry newCategory = new CategoryEntry
-            {
-                CategoryId = nextCategoryId++,
-                CategoryName = txtCategoryName.Text,
-                Description = txtDescription.Text,
-                Status = cmbStatus.SelectedItem.ToString()
-            };
-
             try
             {
-                categoryService.Add(new Category
-                {
-                    CategoryId = newCategory.CategoryId,
-                    CategoryName = newCategory.CategoryName,
-                    Description = newCategory.Description,
-                    Status = newCategory.Status
-                });
+                categoryService.Add(new Category { CategoryName = txtCategoryName.Text.Trim(), Description = txtDescription.Text.Trim(), Status = cmbStatus.SelectedItem.ToString() });
+                MessageBox.Show("Category saved successfully.", "Categories", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ClearFields();
+                LoadCategories();
             }
-            catch (Exception exception)
-            {
-                MessageBox.Show(exception.Message, "Save Category", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            tempCategories.Add(newCategory);
-
-            MessageBox.Show("Category saved successfully (temporary).\n\nNote: Changes will not persist after closing the application.", 
-                "Save Category", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            ClearFields();
-            RefreshDataGrid();
+            catch (Exception exception) { DisplayError("Save Category", exception); }
         }
 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtCategoryName.Text))
+            Category selected = GetSelectedCategory();
+            if (selected == null)
             {
-                MessageBox.Show("Please enter Category Name to update.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select a category to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-
-            if (dgvCategories.SelectedRows.Count == 0)
+            if (string.IsNullOrWhiteSpace(txtCategoryName.Text) || cmbStatus.SelectedIndex < 0)
             {
-                MessageBox.Show("Please select a category from the list to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Category name and status are required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
-
-            // Find the selected category and update it
-            int selectedRowIndex = dgvCategories.SelectedRows[0].Index;
-            if (selectedRowIndex < tempCategories.Count)
+            try
             {
-                CategoryEntry category = tempCategories[selectedRowIndex];
-                try
-                {
-                    categoryService.Update(new Category
-                    {
-                        CategoryId = category.CategoryId,
-                        CategoryName = txtCategoryName.Text,
-                        Description = txtDescription.Text,
-                        Status = cmbStatus.SelectedItem.ToString()
-                    });
-                }
-                catch (Exception exception)
-                {
-                    MessageBox.Show(exception.Message, "Update Category", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                category.CategoryName = txtCategoryName.Text;
-                category.Description = txtDescription.Text;
-                category.Status = cmbStatus.SelectedItem.ToString();
-
-                MessageBox.Show("Category updated successfully (temporary).\n\nNote: Changes will not persist after closing the application.",
-                    "Update Category", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
+                categoryService.Update(new Category { CategoryId = selected.CategoryId, CategoryName = txtCategoryName.Text.Trim(), Description = txtDescription.Text.Trim(), Status = cmbStatus.SelectedItem.ToString() });
+                MessageBox.Show("Category updated successfully.", "Categories", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ClearFields();
-                RefreshDataGrid();
+                LoadCategories();
             }
+            catch (Exception exception) { DisplayError("Update Category", exception); }
         }
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (dgvCategories.SelectedRows.Count == 0)
+            Category selected = GetSelectedCategory();
+            if (selected == null)
             {
-                MessageBox.Show("Please select a category from the list to delete.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Please select a category to deactivate.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-
-            DialogResult result = MessageBox.Show("Are you sure you want to delete this category?\n\nThis action is temporary and cannot be undone until you close the application.", 
-                "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-            if (result == DialogResult.Yes)
+            if (MessageBox.Show("Deactivate the selected category?", "Confirm Deactivate", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            try
             {
-                int selectedRowIndex = dgvCategories.SelectedRows[0].Index;
-                if (selectedRowIndex < tempCategories.Count)
-                {
-                    try
-                    {
-                        categoryService.Delete(tempCategories[selectedRowIndex].CategoryId);
-                    }
-                    catch (Exception exception)
-                    {
-                        MessageBox.Show(exception.Message, "Delete Category", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    tempCategories.RemoveAt(selectedRowIndex);
-                    MessageBox.Show("Category deleted successfully (temporary).", "Delete Category", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    ClearFields();
-                    RefreshDataGrid();
-                }
+                categoryService.Deactivate(selected.CategoryId);
+                MessageBox.Show("Category deactivated successfully.", "Categories", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                LoadCategories();
             }
+            catch (Exception exception) { DisplayError("Deactivate Category", exception); }
         }
 
-        private void btnClear_Click(object sender, EventArgs e)
+        private void btnClear_Click(object sender, EventArgs e) { ClearFields(); }
+
+        private void dgvCategories_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            ClearFields();
+            Category selected = GetCategoryAt(e.RowIndex);
+            if (selected == null) return;
+            txtCategoryName.Text = selected.CategoryName;
+            txtDescription.Text = selected.Description;
+            cmbStatus.SelectedItem = selected.Status;
+        }
+
+        private Category GetSelectedCategory()
+        {
+            return dgvCategories.SelectedRows.Count == 0 ? null : GetCategoryAt(dgvCategories.SelectedRows[0].Index);
+        }
+
+        private Category GetCategoryAt(int rowIndex)
+        {
+            if (rowIndex < 0 || rowIndex >= dgvCategories.Rows.Count) return null;
+            int id;
+            if (!int.TryParse(Convert.ToString(dgvCategories.Rows[rowIndex].Cells[0].Value), out id)) return null;
+            return categories.Find(item => item.CategoryId == id);
         }
 
         private void ClearFields()
         {
             txtCategoryName.Clear();
             txtDescription.Clear();
-            cmbStatus.SelectedIndex = 0; // Default to Active
-            txtCategoryName.Focus();
+            cmbStatus.SelectedItem = "Active";
             dgvCategories.ClearSelection();
+            txtCategoryName.Focus();
         }
 
-        private void dgvCategories_CellClick(object sender, DataGridViewCellEventArgs e)
+        private void DisplayError(string operation, Exception exception)
         {
-            // Load selected category into form
-            if (e.RowIndex >= 0 && e.RowIndex < tempCategories.Count)
-            {
-                CategoryEntry category = tempCategories[e.RowIndex];
-                txtCategoryName.Text = category.CategoryName;
-                txtDescription.Text = category.Description;
-                cmbStatus.SelectedItem = category.Status;
-            }
-        }
-
-        // Simple class to hold temporary category data
-        private class CategoryEntry
-        {
-            public int CategoryId { get; set; }
-            public string CategoryName { get; set; }
-            public string Description { get; set; }
-            public string Status { get; set; }
+            MessageBox.Show(operation + " failed.\n\n" + exception.Message, operation, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

@@ -1,46 +1,49 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using LibraryManagementSystem.Interfaces;
 using LibraryManagementSystem.Models;
 
 namespace LibraryManagementSystem.Services
 {
     public class PublisherService
     {
-        public List<Publisher> GetAll() { return TemporaryLibraryData.Publishers.ToList(); }
+        private readonly IPublisherRepository repository;
+
+        public PublisherService(IPublisherRepository repository)
+        {
+            if (repository == null) throw new ArgumentNullException("repository");
+            this.repository = repository;
+        }
+
+        public List<Publisher> GetAll() { AuthorizationGuard.Require("BOOK_VIEW"); return repository.GetAll(); }
 
         public List<Publisher> Search(string term)
         {
+            AuthorizationGuard.Require("BOOK_VIEW");
             if (string.IsNullOrWhiteSpace(term)) return GetAll();
-            term = term.Trim().ToLower();
-            return GetAll().Where(x => (x.PublisherName ?? string.Empty).ToLower().Contains(term) ||
-                                       (x.Email ?? string.Empty).ToLower().Contains(term) ||
-                                       (x.Phone ?? string.Empty).ToLower().Contains(term)).ToList();
+            return repository.Search(term.Trim());
         }
 
-        public void Add(Publisher publisher)
+        public int Add(Publisher publisher)
         {
+            AuthorizationGuard.Require("BOOK_CREATE");
             Validate(publisher);
-            if (TemporaryLibraryData.Publishers.Any(x => x.PublisherName.Equals(publisher.PublisherName, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("This publisher already exists.");
-            TemporaryLibraryData.Publishers.Add(publisher);
+            return repository.Add(publisher);
         }
 
         public void Update(Publisher publisher)
         {
+            AuthorizationGuard.Require("BOOK_UPDATE");
             Validate(publisher);
-            Publisher existing = TemporaryLibraryData.Publishers.FirstOrDefault(x => x.PublisherId == publisher.PublisherId);
-            if (existing == null) throw new InvalidOperationException("The publisher could not be found.");
-            existing.PublisherName = publisher.PublisherName; existing.ContactPerson = publisher.ContactPerson;
-            existing.Email = publisher.Email; existing.Phone = publisher.Phone;
-            existing.Address = publisher.Address; existing.Website = publisher.Website;
+            if (publisher.PublisherId <= 0) throw new ArgumentException("A valid publisher ID is required.");
+            repository.Update(publisher);
         }
 
-        public void Delete(int publisherId)
+        public void Deactivate(int publisherId)
         {
-            Publisher existing = TemporaryLibraryData.Publishers.FirstOrDefault(x => x.PublisherId == publisherId);
-            if (existing == null) throw new InvalidOperationException("The publisher could not be found.");
-            TemporaryLibraryData.Publishers.Remove(existing);
+            AuthorizationGuard.Require("BOOK_DELETE");
+            if (publisherId <= 0) throw new ArgumentException("A valid publisher ID is required.");
+            repository.Deactivate(publisherId);
         }
 
         private static void Validate(Publisher publisher)

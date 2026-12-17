@@ -28,649 +28,690 @@ namespace LibraryManagementSystem
         /// </summary>
         private void InitializeComponent()
         {
-            this.pnlSidebar = new System.Windows.Forms.Panel();
-            this.btnLogout = new System.Windows.Forms.Button();
-            this.btnSettings = new System.Windows.Forms.Button();
-            this.btnUserManagement = new System.Windows.Forms.Button();
-            this.btnReports = new System.Windows.Forms.Button();
-            this.btnFinesPayments = new System.Windows.Forms.Button();
-            this.btnReservations = new System.Windows.Forms.Button();
-            this.btnReturnBooks = new System.Windows.Forms.Button();
-            this.btnBorrowBooks = new System.Windows.Forms.Button();
-            this.btnMembers = new System.Windows.Forms.Button();
-            this.btnPublishers = new System.Windows.Forms.Button();
-            this.btnAuthors = new System.Windows.Forms.Button();
-            this.btnCategories = new System.Windows.Forms.Button();
-            this.btnBooks = new System.Windows.Forms.Button();
-            this.btnDashboard = new System.Windows.Forms.Button();
-            this.lblSidebarTitle = new System.Windows.Forms.Label();
+            this.components = new System.ComponentModel.Container();
+            this.dataTip = new System.Windows.Forms.ToolTip(this.components);
             this.pnlMain = new System.Windows.Forms.Panel();
-            this.pnlPopularBooks = new System.Windows.Forms.Panel();
-            this.lblPopularBooksEmpty = new System.Windows.Forms.Label();
-            this.lblPopularBooksTitle = new System.Windows.Forms.Label();
-            this.pnlRecentActivity = new System.Windows.Forms.Panel();
-            this.lblRecentActivityEmpty = new System.Windows.Forms.Label();
-            this.lblRecentActivityTitle = new System.Windows.Forms.Label();
-            this.pnlStatistics = new System.Windows.Forms.Panel();
-            this.pnlStatCard4 = new System.Windows.Forms.Panel();
-            this.lblStat4Title = new System.Windows.Forms.Label();
-            this.lblStat4Value = new System.Windows.Forms.Label();
-            this.pnlStatCard3 = new System.Windows.Forms.Panel();
-            this.lblStat3Title = new System.Windows.Forms.Label();
-            this.lblStat3Value = new System.Windows.Forms.Label();
-            this.pnlStatCard2 = new System.Windows.Forms.Panel();
-            this.lblStat2Title = new System.Windows.Forms.Label();
-            this.lblStat2Value = new System.Windows.Forms.Label();
-            this.pnlStatCard1 = new System.Windows.Forms.Panel();
-            this.lblStat1Title = new System.Windows.Forms.Label();
-            this.lblStat1Value = new System.Windows.Forms.Label();
+            this.tlpRoot = new System.Windows.Forms.TableLayoutPanel();
             this.pnlHeader = new System.Windows.Forms.Panel();
             this.lblWelcomeMessage = new System.Windows.Forms.Label();
             this.lblSubtitle = new System.Windows.Forms.Label();
             this.lblTitle = new System.Windows.Forms.Label();
-            this.pnlSidebar.SuspendLayout();
+            this.tlpStats = new System.Windows.Forms.TableLayoutPanel();
+            this.statTotalBooks = new LibraryManagementSystem.StatCard();
+            this.statAvailableBooks = new LibraryManagementSystem.StatCard();
+            this.statBorrowedBooks = new LibraryManagementSystem.StatCard();
+            this.statOverdueBooks = new LibraryManagementSystem.StatCard();
+            this.statTotalMembers = new LibraryManagementSystem.StatCard();
+            this.statUnpaidFines = new LibraryManagementSystem.StatCard();
+            this.pnlActions = new LibraryManagementSystem.CardPanel();
+            this.tlpActions = new System.Windows.Forms.TableLayoutPanel();
+            this.btnQuickAddBook = new LibraryManagementSystem.ThemedButton();
+            this.btnQuickViewBooks = new LibraryManagementSystem.ThemedButton();
+            this.btnQuickBorrow = new LibraryManagementSystem.ThemedButton();
+            this.btnQuickReturn = new LibraryManagementSystem.ThemedButton();
+            this.lblActionsTitle = new System.Windows.Forms.Label();
+            this.tlpMiddle = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlChart = new LibraryManagementSystem.CardPanel();
+            this.lblChartLegend = new System.Windows.Forms.Label();
+            this.lblChartTitle = new System.Windows.Forms.Label();
+            this.pnlPopular = new LibraryManagementSystem.CardPanel();
+            this.dgvPopular = new LibraryManagementSystem.ThemedGrid();
+            this.colPopTitle = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colPopCount = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblPopularEmpty = new System.Windows.Forms.Label();
+            this.lblPopularTitle = new System.Windows.Forms.Label();
+            this.tlpBottom = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlRecent = new LibraryManagementSystem.CardPanel();
+            this.dgvRecent = new LibraryManagementSystem.ThemedGrid();
+            this.colRecDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRecMember = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRecBook = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colRecStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblRecentEmpty = new System.Windows.Forms.Label();
+            this.lblRecentTitle = new System.Windows.Forms.Label();
+            this.pnlOverdue = new LibraryManagementSystem.CardPanel();
+            this.dgvOverdue = new LibraryManagementSystem.ThemedGrid();
+            this.colOvMember = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOvBook = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOvDue = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colOvDays = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblOverdueEmpty = new System.Windows.Forms.Label();
+            this.lblOverdueTitle = new System.Windows.Forms.Label();
             this.pnlMain.SuspendLayout();
-            this.pnlPopularBooks.SuspendLayout();
-            this.pnlRecentActivity.SuspendLayout();
-            this.pnlStatistics.SuspendLayout();
-            this.pnlStatCard4.SuspendLayout();
-            this.pnlStatCard3.SuspendLayout();
-            this.pnlStatCard2.SuspendLayout();
-            this.pnlStatCard1.SuspendLayout();
+            this.tlpRoot.SuspendLayout();
             this.pnlHeader.SuspendLayout();
+            this.tlpStats.SuspendLayout();
+            this.pnlActions.SuspendLayout();
+            this.tlpActions.SuspendLayout();
+            this.tlpMiddle.SuspendLayout();
+            this.pnlChart.SuspendLayout();
+            this.pnlPopular.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvPopular)).BeginInit();
+            this.tlpBottom.SuspendLayout();
+            this.pnlRecent.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvRecent)).BeginInit();
+            this.pnlOverdue.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvOverdue)).BeginInit();
             this.SuspendLayout();
             // 
-            // pnlSidebar
+            // dataTip
             // 
-            this.pnlSidebar.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.pnlSidebar.Controls.Add(this.btnLogout);
-            this.pnlSidebar.Controls.Add(this.btnSettings);
-            this.pnlSidebar.Controls.Add(this.btnUserManagement);
-            this.pnlSidebar.Controls.Add(this.btnReports);
-            this.pnlSidebar.Controls.Add(this.btnFinesPayments);
-            this.pnlSidebar.Controls.Add(this.btnReservations);
-            this.pnlSidebar.Controls.Add(this.btnReturnBooks);
-            this.pnlSidebar.Controls.Add(this.btnBorrowBooks);
-            this.pnlSidebar.Controls.Add(this.btnMembers);
-            this.pnlSidebar.Controls.Add(this.btnPublishers);
-            this.pnlSidebar.Controls.Add(this.btnAuthors);
-            this.pnlSidebar.Controls.Add(this.btnCategories);
-            this.pnlSidebar.Controls.Add(this.btnBooks);
-            this.pnlSidebar.Controls.Add(this.btnDashboard);
-            this.pnlSidebar.Controls.Add(this.lblSidebarTitle);
-            this.pnlSidebar.Dock = System.Windows.Forms.DockStyle.Left;
-            this.pnlSidebar.Location = new System.Drawing.Point(0, 0);
-            this.pnlSidebar.Name = "pnlSidebar";
-            this.pnlSidebar.Size = new System.Drawing.Size(220, 768);
-            this.pnlSidebar.TabIndex = 0;
-            // 
-            // btnLogout
-            // 
-            this.btnLogout.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(184)))), ((int)(((byte)(145)))), ((int)(((byte)(74)))));
-            this.btnLogout.FlatAppearance.BorderSize = 0;
-            this.btnLogout.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnLogout.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnLogout.ForeColor = System.Drawing.Color.White;
-            this.btnLogout.Location = new System.Drawing.Point(10, 713);
-            this.btnLogout.Name = "btnLogout";
-            this.btnLogout.Size = new System.Drawing.Size(200, 40);
-            this.btnLogout.TabIndex = 14;
-            this.btnLogout.Text = "Logout";
-            this.btnLogout.UseVisualStyleBackColor = false;
-            this.btnLogout.Click += new System.EventHandler(this.btnLogout_Click);
-            // 
-            // btnSettings
-            // 
-            this.btnSettings.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnSettings.FlatAppearance.BorderSize = 0;
-            this.btnSettings.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnSettings.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnSettings.ForeColor = System.Drawing.Color.White;
-            this.btnSettings.Location = new System.Drawing.Point(10, 595);
-            this.btnSettings.Name = "btnSettings";
-            this.btnSettings.Size = new System.Drawing.Size(200, 40);
-            this.btnSettings.TabIndex = 13;
-            this.btnSettings.Text = "Settings";
-            this.btnSettings.UseVisualStyleBackColor = false;
-            this.btnSettings.Click += new System.EventHandler(this.btnSettings_Click);
-            // 
-            // btnUserManagement
-            // 
-            this.btnUserManagement.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnUserManagement.FlatAppearance.BorderSize = 0;
-            this.btnUserManagement.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnUserManagement.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnUserManagement.ForeColor = System.Drawing.Color.White;
-            this.btnUserManagement.Location = new System.Drawing.Point(10, 550);
-            this.btnUserManagement.Name = "btnUserManagement";
-            this.btnUserManagement.Size = new System.Drawing.Size(200, 40);
-            this.btnUserManagement.TabIndex = 12;
-            this.btnUserManagement.Text = "User Management";
-            this.btnUserManagement.UseVisualStyleBackColor = false;
-            this.btnUserManagement.Click += new System.EventHandler(this.btnUserManagement_Click);
-            // 
-            // btnReports
-            // 
-            this.btnReports.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnReports.FlatAppearance.BorderSize = 0;
-            this.btnReports.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnReports.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnReports.ForeColor = System.Drawing.Color.White;
-            this.btnReports.Location = new System.Drawing.Point(10, 505);
-            this.btnReports.Name = "btnReports";
-            this.btnReports.Size = new System.Drawing.Size(200, 40);
-            this.btnReports.TabIndex = 11;
-            this.btnReports.Text = "Reports";
-            this.btnReports.UseVisualStyleBackColor = false;
-            this.btnReports.Click += new System.EventHandler(this.btnReports_Click);
-            // 
-            // btnFinesPayments
-            // 
-            this.btnFinesPayments.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnFinesPayments.FlatAppearance.BorderSize = 0;
-            this.btnFinesPayments.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnFinesPayments.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnFinesPayments.ForeColor = System.Drawing.Color.White;
-            this.btnFinesPayments.Location = new System.Drawing.Point(10, 460);
-            this.btnFinesPayments.Name = "btnFinesPayments";
-            this.btnFinesPayments.Size = new System.Drawing.Size(200, 40);
-            this.btnFinesPayments.TabIndex = 10;
-            this.btnFinesPayments.Text = "Fines and Payments";
-            this.btnFinesPayments.UseVisualStyleBackColor = false;
-            this.btnFinesPayments.Click += new System.EventHandler(this.btnFinesPayments_Click);
-            // 
-            // btnReservations
-            // 
-            this.btnReservations.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnReservations.FlatAppearance.BorderSize = 0;
-            this.btnReservations.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnReservations.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnReservations.ForeColor = System.Drawing.Color.White;
-            this.btnReservations.Location = new System.Drawing.Point(10, 415);
-            this.btnReservations.Name = "btnReservations";
-            this.btnReservations.Size = new System.Drawing.Size(200, 40);
-            this.btnReservations.TabIndex = 9;
-            this.btnReservations.Text = "Reservations";
-            this.btnReservations.UseVisualStyleBackColor = false;
-            this.btnReservations.Click += new System.EventHandler(this.btnReservations_Click);
-            // 
-            // btnReturnBooks
-            // 
-            this.btnReturnBooks.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnReturnBooks.FlatAppearance.BorderSize = 0;
-            this.btnReturnBooks.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnReturnBooks.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnReturnBooks.ForeColor = System.Drawing.Color.White;
-            this.btnReturnBooks.Location = new System.Drawing.Point(10, 370);
-            this.btnReturnBooks.Name = "btnReturnBooks";
-            this.btnReturnBooks.Size = new System.Drawing.Size(200, 40);
-            this.btnReturnBooks.TabIndex = 8;
-            this.btnReturnBooks.Text = "Return Books";
-            this.btnReturnBooks.UseVisualStyleBackColor = false;
-            this.btnReturnBooks.Click += new System.EventHandler(this.btnReturnBooks_Click);
-            // 
-            // btnBorrowBooks
-            // 
-            this.btnBorrowBooks.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnBorrowBooks.FlatAppearance.BorderSize = 0;
-            this.btnBorrowBooks.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnBorrowBooks.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBorrowBooks.ForeColor = System.Drawing.Color.White;
-            this.btnBorrowBooks.Location = new System.Drawing.Point(10, 325);
-            this.btnBorrowBooks.Name = "btnBorrowBooks";
-            this.btnBorrowBooks.Size = new System.Drawing.Size(200, 40);
-            this.btnBorrowBooks.TabIndex = 7;
-            this.btnBorrowBooks.Text = "Borrow Books";
-            this.btnBorrowBooks.UseVisualStyleBackColor = false;
-            this.btnBorrowBooks.Click += new System.EventHandler(this.btnBorrowBooks_Click);
-            // 
-            // btnMembers
-            // 
-            this.btnMembers.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnMembers.FlatAppearance.BorderSize = 0;
-            this.btnMembers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnMembers.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnMembers.ForeColor = System.Drawing.Color.White;
-            this.btnMembers.Location = new System.Drawing.Point(10, 280);
-            this.btnMembers.Name = "btnMembers";
-            this.btnMembers.Size = new System.Drawing.Size(200, 40);
-            this.btnMembers.TabIndex = 6;
-            this.btnMembers.Text = "Members";
-            this.btnMembers.UseVisualStyleBackColor = false;
-            this.btnMembers.Click += new System.EventHandler(this.btnMembers_Click);
-            // 
-            // btnPublishers
-            // 
-            this.btnPublishers.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnPublishers.FlatAppearance.BorderSize = 0;
-            this.btnPublishers.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnPublishers.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnPublishers.ForeColor = System.Drawing.Color.White;
-            this.btnPublishers.Location = new System.Drawing.Point(10, 235);
-            this.btnPublishers.Name = "btnPublishers";
-            this.btnPublishers.Size = new System.Drawing.Size(200, 40);
-            this.btnPublishers.TabIndex = 5;
-            this.btnPublishers.Text = "Publishers";
-            this.btnPublishers.UseVisualStyleBackColor = false;
-            this.btnPublishers.Click += new System.EventHandler(this.btnPublishers_Click);
-            // 
-            // btnAuthors
-            // 
-            this.btnAuthors.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnAuthors.FlatAppearance.BorderSize = 0;
-            this.btnAuthors.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAuthors.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAuthors.ForeColor = System.Drawing.Color.White;
-            this.btnAuthors.Location = new System.Drawing.Point(10, 190);
-            this.btnAuthors.Name = "btnAuthors";
-            this.btnAuthors.Size = new System.Drawing.Size(200, 40);
-            this.btnAuthors.TabIndex = 4;
-            this.btnAuthors.Text = "Authors";
-            this.btnAuthors.UseVisualStyleBackColor = false;
-            this.btnAuthors.Click += new System.EventHandler(this.btnAuthors_Click);
-            // 
-            // btnCategories
-            // 
-            this.btnCategories.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnCategories.FlatAppearance.BorderSize = 0;
-            this.btnCategories.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCategories.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCategories.ForeColor = System.Drawing.Color.White;
-            this.btnCategories.Location = new System.Drawing.Point(10, 145);
-            this.btnCategories.Name = "btnCategories";
-            this.btnCategories.Size = new System.Drawing.Size(200, 40);
-            this.btnCategories.TabIndex = 3;
-            this.btnCategories.Text = "Book Categories";
-            this.btnCategories.UseVisualStyleBackColor = false;
-            this.btnCategories.Click += new System.EventHandler(this.btnCategories_Click);
-            // 
-            // btnBooks
-            // 
-            this.btnBooks.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.btnBooks.FlatAppearance.BorderSize = 0;
-            this.btnBooks.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnBooks.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnBooks.ForeColor = System.Drawing.Color.White;
-            this.btnBooks.Location = new System.Drawing.Point(10, 100);
-            this.btnBooks.Name = "btnBooks";
-            this.btnBooks.Size = new System.Drawing.Size(200, 40);
-            this.btnBooks.TabIndex = 2;
-            this.btnBooks.Text = "Books";
-            this.btnBooks.UseVisualStyleBackColor = false;
-            this.btnBooks.Click += new System.EventHandler(this.btnBooks_Click);
-            // 
-            // btnDashboard
-            // 
-            this.btnDashboard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(70)))), ((int)(((byte)(110)))));
-            this.btnDashboard.FlatAppearance.BorderSize = 0;
-            this.btnDashboard.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnDashboard.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnDashboard.ForeColor = System.Drawing.Color.White;
-            this.btnDashboard.Location = new System.Drawing.Point(10, 55);
-            this.btnDashboard.Name = "btnDashboard";
-            this.btnDashboard.Size = new System.Drawing.Size(200, 40);
-            this.btnDashboard.TabIndex = 1;
-            this.btnDashboard.Text = "Dashboard";
-            this.btnDashboard.UseVisualStyleBackColor = false;
-            this.btnDashboard.Click += new System.EventHandler(this.btnDashboard_Click);
-            // 
-            // lblSidebarTitle
-            // 
-            this.lblSidebarTitle.AutoSize = true;
-            this.lblSidebarTitle.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSidebarTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(184)))), ((int)(((byte)(145)))), ((int)(((byte)(74)))));
-            this.lblSidebarTitle.Location = new System.Drawing.Point(15, 15);
-            this.lblSidebarTitle.Name = "lblSidebarTitle";
-            this.lblSidebarTitle.Size = new System.Drawing.Size(62, 32);
-            this.lblSidebarTitle.TabIndex = 0;
-            this.lblSidebarTitle.Text = "LMS";
+            this.dataTip.AutoPopDelay = 8000;
+            this.dataTip.InitialDelay = 400;
+            this.dataTip.ReshowDelay = 100;
             // 
             // pnlMain
             // 
             this.pnlMain.AutoScroll = true;
-            this.pnlMain.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(242)))), ((int)(((byte)(236)))));
-            this.pnlMain.Controls.Add(this.pnlPopularBooks);
-            this.pnlMain.Controls.Add(this.pnlRecentActivity);
-            this.pnlMain.Controls.Add(this.pnlStatistics);
-            this.pnlMain.Controls.Add(this.pnlHeader);
+            this.pnlMain.AutoScrollMinSize = new System.Drawing.Size(980, 1080);
+            this.pnlMain.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.pnlMain.Controls.Add(this.tlpRoot);
             this.pnlMain.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlMain.Location = new System.Drawing.Point(220, 0);
+            this.pnlMain.Location = new System.Drawing.Point(0, 0);
             this.pnlMain.Name = "pnlMain";
-            this.pnlMain.Size = new System.Drawing.Size(1000, 768);
-            this.pnlMain.TabIndex = 1;
-            this.pnlMain.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlMain_Paint);
+            this.pnlMain.Padding = new System.Windows.Forms.Padding(20, 16, 20, 16);
+            this.pnlMain.Size = new System.Drawing.Size(1220, 768);
+            this.pnlMain.TabIndex = 0;
             // 
-            // pnlPopularBooks
+            // tlpRoot
             // 
-            this.pnlPopularBooks.BackColor = System.Drawing.Color.White;
-            this.pnlPopularBooks.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlPopularBooks.Controls.Add(this.lblPopularBooksEmpty);
-            this.pnlPopularBooks.Controls.Add(this.lblPopularBooksTitle);
-            this.pnlPopularBooks.Location = new System.Drawing.Point(530, 290);
-            this.pnlPopularBooks.Name = "pnlPopularBooks";
-            this.pnlPopularBooks.Size = new System.Drawing.Size(450, 220);
-            this.pnlPopularBooks.TabIndex = 3;
-            // 
-            // lblPopularBooksEmpty
-            // 
-            this.lblPopularBooksEmpty.AutoSize = true;
-            this.lblPopularBooksEmpty.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPopularBooksEmpty.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(150)))), ((int)(((byte)(150)))), ((int)(((byte)(150)))));
-            this.lblPopularBooksEmpty.Location = new System.Drawing.Point(10, 100);
-            this.lblPopularBooksEmpty.Name = "lblPopularBooksEmpty";
-            this.lblPopularBooksEmpty.Size = new System.Drawing.Size(229, 23);
-            this.lblPopularBooksEmpty.TabIndex = 1;
-            this.lblPopularBooksEmpty.Text = "No popular books to display.";
-            // 
-            // lblPopularBooksTitle
-            // 
-            this.lblPopularBooksTitle.AutoSize = true;
-            this.lblPopularBooksTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblPopularBooksTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.lblPopularBooksTitle.Location = new System.Drawing.Point(10, 10);
-            this.lblPopularBooksTitle.Name = "lblPopularBooksTitle";
-            this.lblPopularBooksTitle.Size = new System.Drawing.Size(161, 30);
-            this.lblPopularBooksTitle.TabIndex = 0;
-            this.lblPopularBooksTitle.Text = "Popular Books";
-            // 
-            // pnlRecentActivity
-            // 
-            this.pnlRecentActivity.BackColor = System.Drawing.Color.White;
-            this.pnlRecentActivity.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlRecentActivity.Controls.Add(this.lblRecentActivityEmpty);
-            this.pnlRecentActivity.Controls.Add(this.lblRecentActivityTitle);
-            this.pnlRecentActivity.Location = new System.Drawing.Point(20, 290);
-            this.pnlRecentActivity.Name = "pnlRecentActivity";
-            this.pnlRecentActivity.Size = new System.Drawing.Size(450, 220);
-            this.pnlRecentActivity.TabIndex = 2;
-            // 
-            // lblRecentActivityEmpty
-            // 
-            this.lblRecentActivityEmpty.AutoSize = true;
-            this.lblRecentActivityEmpty.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblRecentActivityEmpty.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(150)))), ((int)(((byte)(150)))), ((int)(((byte)(150)))));
-            this.lblRecentActivityEmpty.Location = new System.Drawing.Point(10, 100);
-            this.lblRecentActivityEmpty.Name = "lblRecentActivityEmpty";
-            this.lblRecentActivityEmpty.Size = new System.Drawing.Size(226, 23);
-            this.lblRecentActivityEmpty.TabIndex = 1;
-            this.lblRecentActivityEmpty.Text = "No recent activity to display.";
-            // 
-            // lblRecentActivityTitle
-            // 
-            this.lblRecentActivityTitle.AutoSize = true;
-            this.lblRecentActivityTitle.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblRecentActivityTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.lblRecentActivityTitle.Location = new System.Drawing.Point(10, 10);
-            this.lblRecentActivityTitle.Name = "lblRecentActivityTitle";
-            this.lblRecentActivityTitle.Size = new System.Drawing.Size(169, 30);
-            this.lblRecentActivityTitle.TabIndex = 0;
-            this.lblRecentActivityTitle.Text = "Recent Activity";
-            // 
-            // pnlStatistics
-            // 
-            this.pnlStatistics.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(242)))), ((int)(((byte)(236)))));
-            this.pnlStatistics.Controls.Add(this.pnlStatCard4);
-            this.pnlStatistics.Controls.Add(this.pnlStatCard3);
-            this.pnlStatistics.Controls.Add(this.pnlStatCard2);
-            this.pnlStatistics.Controls.Add(this.pnlStatCard1);
-            this.pnlStatistics.Location = new System.Drawing.Point(20, 130);
-            this.pnlStatistics.Name = "pnlStatistics";
-            this.pnlStatistics.Size = new System.Drawing.Size(960, 140);
-            this.pnlStatistics.TabIndex = 1;
-            // 
-            // pnlStatCard4
-            // 
-            this.pnlStatCard4.BackColor = System.Drawing.Color.White;
-            this.pnlStatCard4.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlStatCard4.Controls.Add(this.lblStat4Title);
-            this.pnlStatCard4.Controls.Add(this.lblStat4Value);
-            this.pnlStatCard4.Location = new System.Drawing.Point(720, 0);
-            this.pnlStatCard4.Name = "pnlStatCard4";
-            this.pnlStatCard4.Size = new System.Drawing.Size(220, 130);
-            this.pnlStatCard4.TabIndex = 3;
-            // 
-            // lblStat4Title
-            // 
-            this.lblStat4Title.AutoSize = true;
-            this.lblStat4Title.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStat4Title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(100)))), ((int)(((byte)(100)))));
-            this.lblStat4Title.Location = new System.Drawing.Point(10, 90);
-            this.lblStat4Title.Name = "lblStat4Title";
-            this.lblStat4Title.Size = new System.Drawing.Size(139, 25);
-            this.lblStat4Title.TabIndex = 1;
-            this.lblStat4Title.Text = "Overdue Books";
-            // 
-            // lblStat4Value
-            // 
-            this.lblStat4Value.AutoSize = true;
-            this.lblStat4Value.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStat4Value.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(184)))), ((int)(((byte)(145)))), ((int)(((byte)(74)))));
-            this.lblStat4Value.Location = new System.Drawing.Point(10, 25);
-            this.lblStat4Value.Name = "lblStat4Value";
-            this.lblStat4Value.Size = new System.Drawing.Size(74, 72);
-            this.lblStat4Value.TabIndex = 0;
-            this.lblStat4Value.Text = "--";
-            // 
-            // pnlStatCard3
-            // 
-            this.pnlStatCard3.BackColor = System.Drawing.Color.White;
-            this.pnlStatCard3.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlStatCard3.Controls.Add(this.lblStat3Title);
-            this.pnlStatCard3.Controls.Add(this.lblStat3Value);
-            this.pnlStatCard3.Location = new System.Drawing.Point(480, 0);
-            this.pnlStatCard3.Name = "pnlStatCard3";
-            this.pnlStatCard3.Size = new System.Drawing.Size(220, 130);
-            this.pnlStatCard3.TabIndex = 2;
-            // 
-            // lblStat3Title
-            // 
-            this.lblStat3Title.AutoSize = true;
-            this.lblStat3Title.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStat3Title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(100)))), ((int)(((byte)(100)))));
-            this.lblStat3Title.Location = new System.Drawing.Point(10, 90);
-            this.lblStat3Title.Name = "lblStat3Title";
-            this.lblStat3Title.Size = new System.Drawing.Size(149, 25);
-            this.lblStat3Title.TabIndex = 1;
-            this.lblStat3Title.Text = "Borrowed Books";
-            // 
-            // lblStat3Value
-            // 
-            this.lblStat3Value.AutoSize = true;
-            this.lblStat3Value.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStat3Value.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(184)))), ((int)(((byte)(145)))), ((int)(((byte)(74)))));
-            this.lblStat3Value.Location = new System.Drawing.Point(10, 25);
-            this.lblStat3Value.Name = "lblStat3Value";
-            this.lblStat3Value.Size = new System.Drawing.Size(74, 72);
-            this.lblStat3Value.TabIndex = 0;
-            this.lblStat3Value.Text = "--";
-            // 
-            // pnlStatCard2
-            // 
-            this.pnlStatCard2.BackColor = System.Drawing.Color.White;
-            this.pnlStatCard2.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlStatCard2.Controls.Add(this.lblStat2Title);
-            this.pnlStatCard2.Controls.Add(this.lblStat2Value);
-            this.pnlStatCard2.Location = new System.Drawing.Point(240, 0);
-            this.pnlStatCard2.Name = "pnlStatCard2";
-            this.pnlStatCard2.Size = new System.Drawing.Size(220, 130);
-            this.pnlStatCard2.TabIndex = 1;
-            // 
-            // lblStat2Title
-            // 
-            this.lblStat2Title.AutoSize = true;
-            this.lblStat2Title.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStat2Title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(100)))), ((int)(((byte)(100)))));
-            this.lblStat2Title.Location = new System.Drawing.Point(10, 90);
-            this.lblStat2Title.Name = "lblStat2Title";
-            this.lblStat2Title.Size = new System.Drawing.Size(136, 25);
-            this.lblStat2Title.TabIndex = 1;
-            this.lblStat2Title.Text = "Total Members";
-            // 
-            // lblStat2Value
-            // 
-            this.lblStat2Value.AutoSize = true;
-            this.lblStat2Value.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStat2Value.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(184)))), ((int)(((byte)(145)))), ((int)(((byte)(74)))));
-            this.lblStat2Value.Location = new System.Drawing.Point(10, 25);
-            this.lblStat2Value.Name = "lblStat2Value";
-            this.lblStat2Value.Size = new System.Drawing.Size(74, 72);
-            this.lblStat2Value.TabIndex = 0;
-            this.lblStat2Value.Text = "--";
-            // 
-            // pnlStatCard1
-            // 
-            this.pnlStatCard1.BackColor = System.Drawing.Color.White;
-            this.pnlStatCard1.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlStatCard1.Controls.Add(this.lblStat1Title);
-            this.pnlStatCard1.Controls.Add(this.lblStat1Value);
-            this.pnlStatCard1.Location = new System.Drawing.Point(0, 0);
-            this.pnlStatCard1.Name = "pnlStatCard1";
-            this.pnlStatCard1.Size = new System.Drawing.Size(220, 130);
-            this.pnlStatCard1.TabIndex = 0;
-            // 
-            // lblStat1Title
-            // 
-            this.lblStat1Title.AutoSize = true;
-            this.lblStat1Title.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStat1Title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(100)))), ((int)(((byte)(100)))));
-            this.lblStat1Title.Location = new System.Drawing.Point(10, 90);
-            this.lblStat1Title.Name = "lblStat1Title";
-            this.lblStat1Title.Size = new System.Drawing.Size(107, 25);
-            this.lblStat1Title.TabIndex = 1;
-            this.lblStat1Title.Text = "Total Books";
-            // 
-            // lblStat1Value
-            // 
-            this.lblStat1Value.AutoSize = true;
-            this.lblStat1Value.Font = new System.Drawing.Font("Segoe UI", 32F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStat1Value.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(184)))), ((int)(((byte)(145)))), ((int)(((byte)(74)))));
-            this.lblStat1Value.Location = new System.Drawing.Point(10, 25);
-            this.lblStat1Value.Name = "lblStat1Value";
-            this.lblStat1Value.Size = new System.Drawing.Size(74, 72);
-            this.lblStat1Value.TabIndex = 0;
-            this.lblStat1Value.Text = "--";
+            this.tlpRoot.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.tlpRoot.ColumnCount = 1;
+            this.tlpRoot.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpRoot.Controls.Add(this.pnlHeader, 0, 0);
+            this.tlpRoot.Controls.Add(this.tlpStats, 0, 1);
+            this.tlpRoot.Controls.Add(this.pnlActions, 0, 2);
+            this.tlpRoot.Controls.Add(this.tlpMiddle, 0, 3);
+            this.tlpRoot.Controls.Add(this.tlpBottom, 0, 4);
+            this.tlpRoot.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpRoot.Location = new System.Drawing.Point(20, 16);
+            this.tlpRoot.Name = "tlpRoot";
+            this.tlpRoot.RowCount = 5;
+            this.tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 84F));
+            this.tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 208F));
+            this.tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 112F));
+            this.tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 46F));
+            this.tlpRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 54F));
+            this.tlpRoot.Size = new System.Drawing.Size(1180, 736);
+            this.tlpRoot.TabIndex = 0;
             // 
             // pnlHeader
             // 
-            this.pnlHeader.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(245)))), ((int)(((byte)(242)))), ((int)(((byte)(236)))));
+            this.pnlHeader.BackColor = LibraryManagementSystem.AppTheme.Cream;
             this.pnlHeader.Controls.Add(this.lblWelcomeMessage);
             this.pnlHeader.Controls.Add(this.lblSubtitle);
             this.pnlHeader.Controls.Add(this.lblTitle);
-            this.pnlHeader.Location = new System.Drawing.Point(20, 20);
+            this.pnlHeader.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlHeader.Location = new System.Drawing.Point(3, 3);
             this.pnlHeader.Name = "pnlHeader";
-            this.pnlHeader.Size = new System.Drawing.Size(960, 100);
+            this.pnlHeader.Size = new System.Drawing.Size(1174, 78);
             this.pnlHeader.TabIndex = 0;
             // 
             // lblWelcomeMessage
             // 
             this.lblWelcomeMessage.AutoSize = true;
-            this.lblWelcomeMessage.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblWelcomeMessage.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(100)))), ((int)(((byte)(100)))));
-            this.lblWelcomeMessage.Location = new System.Drawing.Point(600, 15);
+            this.lblWelcomeMessage.Font = LibraryManagementSystem.AppTheme.FontSmall;
+            this.lblWelcomeMessage.ForeColor = LibraryManagementSystem.AppTheme.GoldDark;
+            this.lblWelcomeMessage.Location = new System.Drawing.Point(6, 62);
             this.lblWelcomeMessage.Name = "lblWelcomeMessage";
-            this.lblWelcomeMessage.Size = new System.Drawing.Size(422, 23);
+            this.lblWelcomeMessage.Size = new System.Drawing.Size(66, 20);
             this.lblWelcomeMessage.TabIndex = 2;
-            this.lblWelcomeMessage.Text = "Welcome back! Here\'s a quick overview of your library.";
+            this.lblWelcomeMessage.Text = "Welcome";
             // 
             // lblSubtitle
             // 
             this.lblSubtitle.AutoSize = true;
-            this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(120)))), ((int)(((byte)(120)))));
-            this.lblSubtitle.Location = new System.Drawing.Point(0, 50);
+            this.lblSubtitle.Font = LibraryManagementSystem.AppTheme.FontBody;
+            this.lblSubtitle.ForeColor = LibraryManagementSystem.AppTheme.TextMuted;
+            this.lblSubtitle.Location = new System.Drawing.Point(6, 42);
             this.lblSubtitle.Name = "lblSubtitle";
-            this.lblSubtitle.Size = new System.Drawing.Size(270, 25);
+            this.lblSubtitle.Size = new System.Drawing.Size(198, 23);
             this.lblSubtitle.TabIndex = 1;
-            this.lblSubtitle.Text = "Library Management Overview";
+            this.lblSubtitle.Text = "Library overview and activity";
             // 
             // lblTitle
             // 
             this.lblTitle.AutoSize = true;
-            this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 28F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
-            this.lblTitle.Location = new System.Drawing.Point(0, 0);
+            this.lblTitle.Font = LibraryManagementSystem.AppTheme.FontTitle;
+            this.lblTitle.ForeColor = LibraryManagementSystem.AppTheme.Navy;
+            this.lblTitle.Location = new System.Drawing.Point(2, 0);
             this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(267, 62);
+            this.lblTitle.Size = new System.Drawing.Size(150, 45);
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "Dashboard";
             // 
+            // tlpStats
+            // 
+            this.tlpStats.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.tlpStats.ColumnCount = 3;
+            this.tlpStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.tlpStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.tlpStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 33.33333F));
+            this.tlpStats.Controls.Add(this.statTotalBooks, 0, 0);
+            this.tlpStats.Controls.Add(this.statAvailableBooks, 1, 0);
+            this.tlpStats.Controls.Add(this.statBorrowedBooks, 2, 0);
+            this.tlpStats.Controls.Add(this.statOverdueBooks, 0, 1);
+            this.tlpStats.Controls.Add(this.statTotalMembers, 1, 1);
+            this.tlpStats.Controls.Add(this.statUnpaidFines, 2, 1);
+            this.tlpStats.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpStats.Location = new System.Drawing.Point(3, 87);
+            this.tlpStats.Name = "tlpStats";
+            this.tlpStats.RowCount = 2;
+            this.tlpStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpStats.Size = new System.Drawing.Size(1174, 202);
+            this.tlpStats.TabIndex = 1;
+            // 
+            // statTotalBooks
+            // 
+            this.statTotalBooks.AccentColor = LibraryManagementSystem.AppTheme.Gold;
+            this.statTotalBooks.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.statTotalBooks.Caption = "Total Books";
+            this.statTotalBooks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.statTotalBooks.IconName = "books";
+            this.statTotalBooks.Margin = new System.Windows.Forms.Padding(4);
+            this.statTotalBooks.Name = "statTotalBooks";
+            this.statTotalBooks.TabIndex = 0;
+            // 
+            // statAvailableBooks
+            // 
+            this.statAvailableBooks.AccentColor = LibraryManagementSystem.AppTheme.Success;
+            this.statAvailableBooks.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.statAvailableBooks.Caption = "Available Books";
+            this.statAvailableBooks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.statAvailableBooks.IconName = "books";
+            this.statAvailableBooks.Margin = new System.Windows.Forms.Padding(4);
+            this.statAvailableBooks.Name = "statAvailableBooks";
+            this.statAvailableBooks.TabIndex = 1;
+            // 
+            // statBorrowedBooks
+            // 
+            this.statBorrowedBooks.AccentColor = LibraryManagementSystem.AppTheme.NavyLight;
+            this.statBorrowedBooks.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.statBorrowedBooks.Caption = "Borrowed Books";
+            this.statBorrowedBooks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.statBorrowedBooks.IconName = "borrow";
+            this.statBorrowedBooks.Margin = new System.Windows.Forms.Padding(4);
+            this.statBorrowedBooks.Name = "statBorrowedBooks";
+            this.statBorrowedBooks.TabIndex = 2;
+            // 
+            // statOverdueBooks
+            // 
+            this.statOverdueBooks.AccentColor = LibraryManagementSystem.AppTheme.Danger;
+            this.statOverdueBooks.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.statOverdueBooks.Caption = "Overdue Books";
+            this.statOverdueBooks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.statOverdueBooks.IconName = "return";
+            this.statOverdueBooks.Margin = new System.Windows.Forms.Padding(4);
+            this.statOverdueBooks.Name = "statOverdueBooks";
+            this.statOverdueBooks.TabIndex = 3;
+            // 
+            // statTotalMembers
+            // 
+            this.statTotalMembers.AccentColor = LibraryManagementSystem.AppTheme.Gold;
+            this.statTotalMembers.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.statTotalMembers.Caption = "Total Members";
+            this.statTotalMembers.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.statTotalMembers.IconName = "members";
+            this.statTotalMembers.Margin = new System.Windows.Forms.Padding(4);
+            this.statTotalMembers.Name = "statTotalMembers";
+            this.statTotalMembers.TabIndex = 4;
+            // 
+            // statUnpaidFines
+            // 
+            this.statUnpaidFines.AccentColor = LibraryManagementSystem.AppTheme.GoldDark;
+            this.statUnpaidFines.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.statUnpaidFines.Caption = "Unpaid Fines";
+            this.statUnpaidFines.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.statUnpaidFines.IconName = "reports";
+            this.statUnpaidFines.Margin = new System.Windows.Forms.Padding(4);
+            this.statUnpaidFines.Name = "statUnpaidFines";
+            this.statUnpaidFines.TabIndex = 5;
+            // 
+            // pnlActions
+            // 
+            this.pnlActions.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.pnlActions.CardColor = System.Drawing.Color.White;
+            this.pnlActions.Controls.Add(this.tlpActions);
+            this.pnlActions.Controls.Add(this.lblActionsTitle);
+            this.pnlActions.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlActions.Margin = new System.Windows.Forms.Padding(4);
+            this.pnlActions.Name = "pnlActions";
+            this.pnlActions.Padding = new System.Windows.Forms.Padding(18, 12, 18, 12);
+            this.pnlActions.TabIndex = 2;
+            // 
+            // tlpActions
+            // 
+            this.tlpActions.BackColor = System.Drawing.Color.White;
+            this.tlpActions.ColumnCount = 4;
+            this.tlpActions.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpActions.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpActions.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpActions.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpActions.Controls.Add(this.btnQuickAddBook, 0, 0);
+            this.tlpActions.Controls.Add(this.btnQuickViewBooks, 1, 0);
+            this.tlpActions.Controls.Add(this.btnQuickBorrow, 2, 0);
+            this.tlpActions.Controls.Add(this.btnQuickReturn, 3, 0);
+            this.tlpActions.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpActions.Name = "tlpActions";
+            this.tlpActions.RowCount = 1;
+            this.tlpActions.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpActions.TabIndex = 1;
+            // 
+            // btnQuickAddBook
+            // 
+            this.btnQuickAddBook.AccessibleName = "Quick add book";
+            this.btnQuickAddBook.ButtonStyle = LibraryManagementSystem.ThemedButtonStyle.Primary;
+            this.btnQuickAddBook.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnQuickAddBook.IconName = "add";
+            this.btnQuickAddBook.Margin = new System.Windows.Forms.Padding(0, 6, 8, 2);
+            this.btnQuickAddBook.Name = "btnQuickAddBook";
+            this.btnQuickAddBook.TabIndex = 0;
+            this.btnQuickAddBook.Text = "Quick Add Book";
+            this.dataTip.SetToolTip(this.btnQuickAddBook, "Open the Add Books editor");
+            this.btnQuickAddBook.Click += new System.EventHandler(this.btnQuickAddBook_Click);
+            // 
+            // btnQuickViewBooks
+            // 
+            this.btnQuickViewBooks.AccessibleName = "View books";
+            this.btnQuickViewBooks.ButtonStyle = LibraryManagementSystem.ThemedButtonStyle.Secondary;
+            this.btnQuickViewBooks.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnQuickViewBooks.IconName = "books";
+            this.btnQuickViewBooks.Margin = new System.Windows.Forms.Padding(4, 6, 4, 2);
+            this.btnQuickViewBooks.Name = "btnQuickViewBooks";
+            this.btnQuickViewBooks.TabIndex = 1;
+            this.btnQuickViewBooks.Text = "View Books";
+            this.dataTip.SetToolTip(this.btnQuickViewBooks, "Browse and search the book list");
+            this.btnQuickViewBooks.Click += new System.EventHandler(this.btnQuickViewBooks_Click);
+            // 
+            // btnQuickBorrow
+            // 
+            this.btnQuickBorrow.AccessibleName = "Borrow book";
+            this.btnQuickBorrow.ButtonStyle = LibraryManagementSystem.ThemedButtonStyle.Secondary;
+            this.btnQuickBorrow.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnQuickBorrow.IconName = "borrow";
+            this.btnQuickBorrow.Margin = new System.Windows.Forms.Padding(4, 6, 4, 2);
+            this.btnQuickBorrow.Name = "btnQuickBorrow";
+            this.btnQuickBorrow.TabIndex = 2;
+            this.btnQuickBorrow.Text = "Borrow Book";
+            this.dataTip.SetToolTip(this.btnQuickBorrow, "Issue a book to a member");
+            this.btnQuickBorrow.Click += new System.EventHandler(this.btnQuickBorrow_Click);
+            // 
+            // btnQuickReturn
+            // 
+            this.btnQuickReturn.AccessibleName = "Return book";
+            this.btnQuickReturn.ButtonStyle = LibraryManagementSystem.ThemedButtonStyle.Secondary;
+            this.btnQuickReturn.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.btnQuickReturn.IconName = "return";
+            this.btnQuickReturn.Margin = new System.Windows.Forms.Padding(8, 6, 0, 2);
+            this.btnQuickReturn.Name = "btnQuickReturn";
+            this.btnQuickReturn.TabIndex = 3;
+            this.btnQuickReturn.Text = "Return Book";
+            this.dataTip.SetToolTip(this.btnQuickReturn, "Process a book return");
+            this.btnQuickReturn.Click += new System.EventHandler(this.btnQuickReturn_Click);
+            // 
+            // lblActionsTitle
+            // 
+            this.lblActionsTitle.BackColor = System.Drawing.Color.White;
+            this.lblActionsTitle.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblActionsTitle.Font = LibraryManagementSystem.AppTheme.FontHeading;
+            this.lblActionsTitle.ForeColor = LibraryManagementSystem.AppTheme.Navy;
+            this.lblActionsTitle.Name = "lblActionsTitle";
+            this.lblActionsTitle.Size = new System.Drawing.Size(200, 30);
+            this.lblActionsTitle.TabIndex = 0;
+            this.lblActionsTitle.Text = "Quick Actions";
+            this.lblActionsTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // tlpMiddle
+            // 
+            this.tlpMiddle.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.tlpMiddle.ColumnCount = 2;
+            this.tlpMiddle.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 60F));
+            this.tlpMiddle.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
+            this.tlpMiddle.Controls.Add(this.pnlChart, 0, 0);
+            this.tlpMiddle.Controls.Add(this.pnlPopular, 1, 0);
+            this.tlpMiddle.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpMiddle.Name = "tlpMiddle";
+            this.tlpMiddle.RowCount = 1;
+            this.tlpMiddle.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpMiddle.TabIndex = 3;
+            // 
+            // pnlChart
+            // 
+            this.pnlChart.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.pnlChart.CardColor = System.Drawing.Color.White;
+            this.pnlChart.Controls.Add(this.lblChartLegend);
+            this.pnlChart.Controls.Add(this.lblChartTitle);
+            this.pnlChart.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlChart.Margin = new System.Windows.Forms.Padding(4);
+            this.pnlChart.Name = "pnlChart";
+            this.pnlChart.Padding = new System.Windows.Forms.Padding(18, 12, 18, 12);
+            this.pnlChart.TabIndex = 0;
+            this.pnlChart.Paint += new System.Windows.Forms.PaintEventHandler(this.pnlChart_Paint);
+            // 
+            // lblChartLegend
+            // 
+            this.lblChartLegend.BackColor = System.Drawing.Color.White;
+            this.lblChartLegend.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.lblChartLegend.Font = LibraryManagementSystem.AppTheme.FontSmall;
+            this.lblChartLegend.ForeColor = LibraryManagementSystem.AppTheme.TextMuted;
+            this.lblChartLegend.Name = "lblChartLegend";
+            this.lblChartLegend.Size = new System.Drawing.Size(200, 26);
+            this.lblChartLegend.TabIndex = 1;
+            this.lblChartLegend.Text = "Gold bars: borrowings per day   |   Returns: not implemented";
+            this.lblChartLegend.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblChartTitle
+            // 
+            this.lblChartTitle.BackColor = System.Drawing.Color.White;
+            this.lblChartTitle.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblChartTitle.Font = LibraryManagementSystem.AppTheme.FontHeading;
+            this.lblChartTitle.ForeColor = LibraryManagementSystem.AppTheme.Navy;
+            this.lblChartTitle.Name = "lblChartTitle";
+            this.lblChartTitle.Size = new System.Drawing.Size(200, 30);
+            this.lblChartTitle.TabIndex = 0;
+            this.lblChartTitle.Text = "Borrowing Activity - Last 7 Days";
+            this.lblChartTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // pnlPopular
+            // 
+            this.pnlPopular.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.pnlPopular.CardColor = System.Drawing.Color.White;
+            this.pnlPopular.Controls.Add(this.dgvPopular);
+            this.pnlPopular.Controls.Add(this.lblPopularEmpty);
+            this.pnlPopular.Controls.Add(this.lblPopularTitle);
+            this.pnlPopular.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlPopular.Margin = new System.Windows.Forms.Padding(4);
+            this.pnlPopular.Name = "pnlPopular";
+            this.pnlPopular.Padding = new System.Windows.Forms.Padding(18, 12, 18, 12);
+            this.pnlPopular.TabIndex = 1;
+            // 
+            // dgvPopular
+            // 
+            this.dgvPopular.AccessibleName = "Most borrowed books";
+            this.dgvPopular.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colPopTitle,
+            this.colPopCount});
+            this.dgvPopular.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvPopular.Name = "dgvPopular";
+            this.dgvPopular.TabIndex = 2;
+            // 
+            // colPopTitle
+            // 
+            this.colPopTitle.FillWeight = 75F;
+            this.colPopTitle.HeaderText = "Book";
+            this.colPopTitle.Name = "colPopTitle";
+            // 
+            // colPopCount
+            // 
+            this.colPopCount.FillWeight = 25F;
+            this.colPopCount.HeaderText = "Borrows";
+            this.colPopCount.Name = "colPopCount";
+            // 
+            // lblPopularEmpty
+            // 
+            this.lblPopularEmpty.BackColor = System.Drawing.Color.White;
+            this.lblPopularEmpty.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblPopularEmpty.Font = LibraryManagementSystem.AppTheme.FontBody;
+            this.lblPopularEmpty.ForeColor = LibraryManagementSystem.AppTheme.TextMuted;
+            this.lblPopularEmpty.Name = "lblPopularEmpty";
+            this.lblPopularEmpty.TabIndex = 1;
+            this.lblPopularEmpty.Text = "No borrowing records yet.";
+            this.lblPopularEmpty.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblPopularEmpty.Visible = false;
+            // 
+            // lblPopularTitle
+            // 
+            this.lblPopularTitle.BackColor = System.Drawing.Color.White;
+            this.lblPopularTitle.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblPopularTitle.Font = LibraryManagementSystem.AppTheme.FontHeading;
+            this.lblPopularTitle.ForeColor = LibraryManagementSystem.AppTheme.Navy;
+            this.lblPopularTitle.Name = "lblPopularTitle";
+            this.lblPopularTitle.Size = new System.Drawing.Size(200, 30);
+            this.lblPopularTitle.TabIndex = 0;
+            this.lblPopularTitle.Text = "Most Borrowed Books";
+            this.lblPopularTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // tlpBottom
+            // 
+            this.tlpBottom.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.tlpBottom.ColumnCount = 2;
+            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpBottom.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+            this.tlpBottom.Controls.Add(this.pnlRecent, 0, 0);
+            this.tlpBottom.Controls.Add(this.pnlOverdue, 1, 0);
+            this.tlpBottom.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpBottom.Name = "tlpBottom";
+            this.tlpBottom.RowCount = 1;
+            this.tlpBottom.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpBottom.TabIndex = 4;
+            // 
+            // pnlRecent
+            // 
+            this.pnlRecent.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.pnlRecent.CardColor = System.Drawing.Color.White;
+            this.pnlRecent.Controls.Add(this.dgvRecent);
+            this.pnlRecent.Controls.Add(this.lblRecentEmpty);
+            this.pnlRecent.Controls.Add(this.lblRecentTitle);
+            this.pnlRecent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRecent.Margin = new System.Windows.Forms.Padding(4);
+            this.pnlRecent.Name = "pnlRecent";
+            this.pnlRecent.Padding = new System.Windows.Forms.Padding(18, 12, 18, 12);
+            this.pnlRecent.TabIndex = 0;
+            // 
+            // dgvRecent
+            // 
+            this.dgvRecent.AccessibleName = "Recent transactions";
+            this.dgvRecent.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colRecDate,
+            this.colRecMember,
+            this.colRecBook,
+            this.colRecStatus});
+            this.dgvRecent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvRecent.Name = "dgvRecent";
+            this.dgvRecent.TabIndex = 2;
+            // 
+            // colRecDate
+            // 
+            this.colRecDate.FillWeight = 22F;
+            this.colRecDate.HeaderText = "Date";
+            this.colRecDate.Name = "colRecDate";
+            // 
+            // colRecMember
+            // 
+            this.colRecMember.FillWeight = 28F;
+            this.colRecMember.HeaderText = "Member";
+            this.colRecMember.Name = "colRecMember";
+            // 
+            // colRecBook
+            // 
+            this.colRecBook.FillWeight = 34F;
+            this.colRecBook.HeaderText = "Book";
+            this.colRecBook.Name = "colRecBook";
+            // 
+            // colRecStatus
+            // 
+            this.colRecStatus.FillWeight = 16F;
+            this.colRecStatus.HeaderText = "Status";
+            this.colRecStatus.Name = "colRecStatus";
+            // 
+            // lblRecentEmpty
+            // 
+            this.lblRecentEmpty.BackColor = System.Drawing.Color.White;
+            this.lblRecentEmpty.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblRecentEmpty.Font = LibraryManagementSystem.AppTheme.FontBody;
+            this.lblRecentEmpty.ForeColor = LibraryManagementSystem.AppTheme.TextMuted;
+            this.lblRecentEmpty.Name = "lblRecentEmpty";
+            this.lblRecentEmpty.TabIndex = 1;
+            this.lblRecentEmpty.Text = "No transactions yet.";
+            this.lblRecentEmpty.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblRecentEmpty.Visible = false;
+            // 
+            // lblRecentTitle
+            // 
+            this.lblRecentTitle.BackColor = System.Drawing.Color.White;
+            this.lblRecentTitle.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblRecentTitle.Font = LibraryManagementSystem.AppTheme.FontHeading;
+            this.lblRecentTitle.ForeColor = LibraryManagementSystem.AppTheme.Navy;
+            this.lblRecentTitle.Name = "lblRecentTitle";
+            this.lblRecentTitle.Size = new System.Drawing.Size(200, 30);
+            this.lblRecentTitle.TabIndex = 0;
+            this.lblRecentTitle.Text = "Recent Transactions";
+            this.lblRecentTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // pnlOverdue
+            // 
+            this.pnlOverdue.BackColor = LibraryManagementSystem.AppTheme.Cream;
+            this.pnlOverdue.CardColor = System.Drawing.Color.White;
+            this.pnlOverdue.Controls.Add(this.dgvOverdue);
+            this.pnlOverdue.Controls.Add(this.lblOverdueEmpty);
+            this.pnlOverdue.Controls.Add(this.lblOverdueTitle);
+            this.pnlOverdue.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlOverdue.Margin = new System.Windows.Forms.Padding(4);
+            this.pnlOverdue.Name = "pnlOverdue";
+            this.pnlOverdue.Padding = new System.Windows.Forms.Padding(18, 12, 18, 12);
+            this.pnlOverdue.TabIndex = 1;
+            // 
+            // dgvOverdue
+            // 
+            this.dgvOverdue.AccessibleName = "Overdue members";
+            this.dgvOverdue.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colOvMember,
+            this.colOvBook,
+            this.colOvDue,
+            this.colOvDays});
+            this.dgvOverdue.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvOverdue.Name = "dgvOverdue";
+            this.dgvOverdue.TabIndex = 2;
+            // 
+            // colOvMember
+            // 
+            this.colOvMember.FillWeight = 30F;
+            this.colOvMember.HeaderText = "Member";
+            this.colOvMember.Name = "colOvMember";
+            // 
+            // colOvBook
+            // 
+            this.colOvBook.FillWeight = 34F;
+            this.colOvBook.HeaderText = "Book";
+            this.colOvBook.Name = "colOvBook";
+            // 
+            // colOvDue
+            // 
+            this.colOvDue.FillWeight = 20F;
+            this.colOvDue.HeaderText = "Due Date";
+            this.colOvDue.Name = "colOvDue";
+            // 
+            // colOvDays
+            // 
+            this.colOvDays.FillWeight = 16F;
+            this.colOvDays.HeaderText = "Days Late";
+            this.colOvDays.Name = "colOvDays";
+            // 
+            // lblOverdueEmpty
+            // 
+            this.lblOverdueEmpty.BackColor = System.Drawing.Color.White;
+            this.lblOverdueEmpty.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.lblOverdueEmpty.Font = LibraryManagementSystem.AppTheme.FontBody;
+            this.lblOverdueEmpty.ForeColor = LibraryManagementSystem.AppTheme.TextMuted;
+            this.lblOverdueEmpty.Name = "lblOverdueEmpty";
+            this.lblOverdueEmpty.TabIndex = 1;
+            this.lblOverdueEmpty.Text = "No overdue loans.";
+            this.lblOverdueEmpty.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            this.lblOverdueEmpty.Visible = false;
+            // 
+            // lblOverdueTitle
+            // 
+            this.lblOverdueTitle.BackColor = System.Drawing.Color.White;
+            this.lblOverdueTitle.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblOverdueTitle.Font = LibraryManagementSystem.AppTheme.FontHeading;
+            this.lblOverdueTitle.ForeColor = LibraryManagementSystem.AppTheme.Navy;
+            this.lblOverdueTitle.Name = "lblOverdueTitle";
+            this.lblOverdueTitle.Size = new System.Drawing.Size(200, 30);
+            this.lblOverdueTitle.TabIndex = 0;
+            this.lblOverdueTitle.Text = "Overdue Members";
+            this.lblOverdueTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
             // DashboardForm
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
+            this.BackColor = LibraryManagementSystem.AppTheme.Cream;
             this.ClientSize = new System.Drawing.Size(1220, 768);
             this.Controls.Add(this.pnlMain);
-            this.Controls.Add(this.pnlSidebar);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
+            this.Font = LibraryManagementSystem.AppTheme.FontBody;
+            this.MinimumSize = new System.Drawing.Size(640, 480);
             this.Name = "DashboardForm";
-            this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Library Management System - Dashboard";
-            this.Load += new System.EventHandler(this.DashboardForm_Load);
-            this.pnlSidebar.ResumeLayout(false);
-            this.pnlSidebar.PerformLayout();
+            this.Text = "Bonga LMS";
             this.pnlMain.ResumeLayout(false);
-            this.pnlPopularBooks.ResumeLayout(false);
-            this.pnlPopularBooks.PerformLayout();
-            this.pnlRecentActivity.ResumeLayout(false);
-            this.pnlRecentActivity.PerformLayout();
-            this.pnlStatistics.ResumeLayout(false);
-            this.pnlStatCard4.ResumeLayout(false);
-            this.pnlStatCard4.PerformLayout();
-            this.pnlStatCard3.ResumeLayout(false);
-            this.pnlStatCard3.PerformLayout();
-            this.pnlStatCard2.ResumeLayout(false);
-            this.pnlStatCard2.PerformLayout();
-            this.pnlStatCard1.ResumeLayout(false);
-            this.pnlStatCard1.PerformLayout();
+            this.tlpRoot.ResumeLayout(false);
             this.pnlHeader.ResumeLayout(false);
             this.pnlHeader.PerformLayout();
+            this.tlpStats.ResumeLayout(false);
+            this.pnlActions.ResumeLayout(false);
+            this.tlpActions.ResumeLayout(false);
+            this.tlpMiddle.ResumeLayout(false);
+            this.pnlChart.ResumeLayout(false);
+            this.pnlPopular.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvPopular)).EndInit();
+            this.tlpBottom.ResumeLayout(false);
+            this.pnlRecent.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvRecent)).EndInit();
+            this.pnlOverdue.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvOverdue)).EndInit();
             this.ResumeLayout(false);
 
         }
 
         #endregion
 
-        private System.Windows.Forms.Panel pnlSidebar;
-        private System.Windows.Forms.Label lblSidebarTitle;
-        private System.Windows.Forms.Button btnLogout;
-        private System.Windows.Forms.Button btnSettings;
-        private System.Windows.Forms.Button btnUserManagement;
-        private System.Windows.Forms.Button btnReports;
-        private System.Windows.Forms.Button btnFinesPayments;
-        private System.Windows.Forms.Button btnReservations;
-        private System.Windows.Forms.Button btnReturnBooks;
-        private System.Windows.Forms.Button btnBorrowBooks;
-        private System.Windows.Forms.Button btnMembers;
-        private System.Windows.Forms.Button btnPublishers;
-        private System.Windows.Forms.Button btnAuthors;
-        private System.Windows.Forms.Button btnCategories;
-        private System.Windows.Forms.Button btnBooks;
-        private System.Windows.Forms.Button btnDashboard;
+        private System.Windows.Forms.ToolTip dataTip;
         private System.Windows.Forms.Panel pnlMain;
-        private System.Windows.Forms.Panel pnlPopularBooks;
-        private System.Windows.Forms.Label lblPopularBooksEmpty;
-        private System.Windows.Forms.Label lblPopularBooksTitle;
-        private System.Windows.Forms.Panel pnlRecentActivity;
-        private System.Windows.Forms.Label lblRecentActivityEmpty;
-        private System.Windows.Forms.Label lblRecentActivityTitle;
-        private System.Windows.Forms.Panel pnlStatistics;
-        private System.Windows.Forms.Panel pnlStatCard4;
-        private System.Windows.Forms.Label lblStat4Value;
-        private System.Windows.Forms.Label lblStat4Title;
-        private System.Windows.Forms.Panel pnlStatCard3;
-        private System.Windows.Forms.Label lblStat3Value;
-        private System.Windows.Forms.Label lblStat3Title;
-        private System.Windows.Forms.Panel pnlStatCard2;
-        private System.Windows.Forms.Label lblStat2Value;
-        private System.Windows.Forms.Label lblStat2Title;
-        private System.Windows.Forms.Panel pnlStatCard1;
-        private System.Windows.Forms.Label lblStat1Value;
-        private System.Windows.Forms.Label lblStat1Title;
+        private System.Windows.Forms.TableLayoutPanel tlpRoot;
         private System.Windows.Forms.Panel pnlHeader;
-        private System.Windows.Forms.Label lblWelcomeMessage;
-        private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Label lblTitle;
+        private System.Windows.Forms.Label lblSubtitle;
+        private System.Windows.Forms.Label lblWelcomeMessage;
+        private System.Windows.Forms.TableLayoutPanel tlpStats;
+        private LibraryManagementSystem.StatCard statTotalBooks;
+        private LibraryManagementSystem.StatCard statAvailableBooks;
+        private LibraryManagementSystem.StatCard statBorrowedBooks;
+        private LibraryManagementSystem.StatCard statOverdueBooks;
+        private LibraryManagementSystem.StatCard statTotalMembers;
+        private LibraryManagementSystem.StatCard statUnpaidFines;
+        private LibraryManagementSystem.CardPanel pnlActions;
+        private System.Windows.Forms.Label lblActionsTitle;
+        private System.Windows.Forms.TableLayoutPanel tlpActions;
+        private LibraryManagementSystem.ThemedButton btnQuickAddBook;
+        private LibraryManagementSystem.ThemedButton btnQuickViewBooks;
+        private LibraryManagementSystem.ThemedButton btnQuickBorrow;
+        private LibraryManagementSystem.ThemedButton btnQuickReturn;
+        private System.Windows.Forms.TableLayoutPanel tlpMiddle;
+        private LibraryManagementSystem.CardPanel pnlChart;
+        private System.Windows.Forms.Label lblChartTitle;
+        private System.Windows.Forms.Label lblChartLegend;
+        private LibraryManagementSystem.CardPanel pnlPopular;
+        private System.Windows.Forms.Label lblPopularTitle;
+        private System.Windows.Forms.Label lblPopularEmpty;
+        private LibraryManagementSystem.ThemedGrid dgvPopular;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colPopTitle;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colPopCount;
+        private System.Windows.Forms.TableLayoutPanel tlpBottom;
+        private LibraryManagementSystem.CardPanel pnlRecent;
+        private System.Windows.Forms.Label lblRecentTitle;
+        private System.Windows.Forms.Label lblRecentEmpty;
+        private LibraryManagementSystem.ThemedGrid dgvRecent;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRecDate;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRecMember;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRecBook;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colRecStatus;
+        private LibraryManagementSystem.CardPanel pnlOverdue;
+        private System.Windows.Forms.Label lblOverdueTitle;
+        private System.Windows.Forms.Label lblOverdueEmpty;
+        private LibraryManagementSystem.ThemedGrid dgvOverdue;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOvMember;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOvBook;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOvDue;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colOvDays;
     }
 }

@@ -1,44 +1,49 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using LibraryManagementSystem.Interfaces;
 using LibraryManagementSystem.Models;
 
 namespace LibraryManagementSystem.Services
 {
     public class AuthorService
     {
-        public List<Author> GetAll() { return TemporaryLibraryData.Authors.ToList(); }
+        private readonly IAuthorRepository repository;
+
+        public AuthorService(IAuthorRepository repository)
+        {
+            if (repository == null) throw new ArgumentNullException("repository");
+            this.repository = repository;
+        }
+
+        public List<Author> GetAll() { AuthorizationGuard.Require("BOOK_VIEW"); return repository.GetAll(); }
 
         public List<Author> Search(string term)
         {
+            AuthorizationGuard.Require("BOOK_VIEW");
             if (string.IsNullOrWhiteSpace(term)) return GetAll();
-            term = term.Trim().ToLower();
-            return GetAll().Where(x => (x.FullName ?? string.Empty).ToLower().Contains(term) ||
-                                       (x.Biography ?? string.Empty).ToLower().Contains(term)).ToList();
+            return repository.Search(term.Trim());
         }
 
-        public void Add(Author author)
+        public int Add(Author author)
         {
+            AuthorizationGuard.Require("BOOK_CREATE");
             Validate(author);
-            if (TemporaryLibraryData.Authors.Any(x => x.FullName.Equals(author.FullName, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("This author already exists.");
-            TemporaryLibraryData.Authors.Add(author);
+            return repository.Add(author);
         }
 
         public void Update(Author author)
         {
+            AuthorizationGuard.Require("BOOK_UPDATE");
             Validate(author);
-            Author existing = TemporaryLibraryData.Authors.FirstOrDefault(x => x.AuthorId == author.AuthorId);
-            if (existing == null) throw new InvalidOperationException("The author could not be found.");
-            existing.FirstName = author.FirstName; existing.MiddleName = author.MiddleName;
-            existing.LastName = author.LastName; existing.Biography = author.Biography;
+            if (author.AuthorId <= 0) throw new ArgumentException("A valid author ID is required.");
+            repository.Update(author);
         }
 
-        public void Delete(int authorId)
+        public void Deactivate(int authorId)
         {
-            Author existing = TemporaryLibraryData.Authors.FirstOrDefault(x => x.AuthorId == authorId);
-            if (existing == null) throw new InvalidOperationException("The author could not be found.");
-            TemporaryLibraryData.Authors.Remove(existing);
+            AuthorizationGuard.Require("BOOK_DELETE");
+            if (authorId <= 0) throw new ArgumentException("A valid author ID is required.");
+            repository.Deactivate(authorId);
         }
 
         private static void Validate(Author author)

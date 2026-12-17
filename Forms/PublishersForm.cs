@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
+using LibraryManagementSystem.DBContext;
 using LibraryManagementSystem.Models;
 using LibraryManagementSystem.Services;
 
@@ -9,318 +9,159 @@ namespace LibraryManagementSystem
 {
     public partial class PublishersForm : Form
     {
-        private List<PublisherEntry> tempPublishers = new List<PublisherEntry>();
-        private readonly PublisherService publisherService = new PublisherService();
-        private int nextPublisherId = 1;
+        private readonly PublisherService publisherService = new PublisherService(new PublisherRepository());
+        private List<Publisher> publishers = new List<Publisher>();
 
         public PublishersForm()
         {
             InitializeComponent();
             UiTheme.Apply(this);
+            txtSearch.TextChanged += txtSearch_TextChanged;
         }
 
-        private void PublishersForm_Load(object sender, EventArgs e)
-        {
-            // Initialize the form
-            DisplayEmptyState();
-        }
+        private void txtSearch_TextChanged(object sender, EventArgs e) { SearchPublishers(false); }
 
-        private void DisplayEmptyState()
+        private void PublishersForm_Load(object sender, EventArgs e) { LoadPublishers(); }
+
+        private void LoadPublishers()
         {
-            // Display empty state message
-            dgvPublishers.DataSource = null;
-            dgvPublishers.Rows.Clear();
-            dgvPublishers.Rows.Add("No publishers available. Click 'Add Publisher' to create a new entry.");
+            try { publishers = publisherService.GetAll(); RefreshDataGrid(); }
+            catch (Exception exception) { DisplayError("Load Publishers", exception); }
         }
 
         private void RefreshDataGrid()
         {
-            // Refresh the DataGridView with current publishers
             dgvPublishers.DataSource = null;
             dgvPublishers.Rows.Clear();
-
-            if (tempPublishers.Count == 0)
+            if (publishers.Count == 0)
             {
-                DisplayEmptyState();
+                dgvPublishers.Rows.Add("No publishers available. Click 'Add Publisher' to create a new entry.");
+                return;
             }
-            else
-            {
-                foreach (PublisherEntry publisher in tempPublishers)
-                {
-                    dgvPublishers.Rows.Add(
-                        publisher.PublisherId,
-                        publisher.PublisherName,
-                        publisher.ContactPerson,
-                        publisher.Email,
-                        publisher.Phone,
-                        publisher.Address,
-                        publisher.Website
-                    );
-                }
-            }
-        }
-
-        private bool IsValidEmail(string email)
-        {
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                return true; // Email is optional
-            }
-
-            try
-            {
-                // Basic email validation pattern
-                string pattern = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
-                return Regex.IsMatch(email, pattern);
-            }
-            catch
-            {
-                return false;
-            }
+            foreach (Publisher publisher in publishers)
+                dgvPublishers.Rows.Add(publisher.PublisherId, publisher.PublisherName, publisher.ContactPerson, publisher.Email, publisher.Phone, publisher.Address, publisher.Website);
         }
 
         private void btnSearch_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtSearch.Text))
-            {
-                MessageBox.Show("Please enter a search term.", "Search", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
+            SearchPublishers(true);
+        }
 
-            string searchTerm = txtSearch.Text.ToLower();
-            dgvPublishers.DataSource = null;
-            dgvPublishers.Rows.Clear();
-
-            bool found = false;
-            foreach (PublisherEntry publisher in tempPublishers)
+        private void SearchPublishers(bool notify)
+        {
+            try
             {
-                if (publisher.PublisherName.ToLower().Contains(searchTerm) || 
-                    publisher.ContactPerson.ToLower().Contains(searchTerm) ||
-                    publisher.Email.ToLower().Contains(searchTerm) ||
-                    publisher.Phone.ToLower().Contains(searchTerm) ||
-                    publisher.Address.ToLower().Contains(searchTerm))
-                {
-                    dgvPublishers.Rows.Add(
-                        publisher.PublisherId,
-                        publisher.PublisherName,
-                        publisher.ContactPerson,
-                        publisher.Email,
-                        publisher.Phone,
-                        publisher.Address,
-                        publisher.Website
-                    );
-                    found = true;
-                }
-            }
-
-            if (!found)
-            {
-                MessageBox.Show("No publishers found matching your search.", "Search Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                publishers = string.IsNullOrWhiteSpace(txtSearch.Text) ? publisherService.GetAll() : publisherService.Search(txtSearch.Text.Trim());
                 RefreshDataGrid();
+                if (notify && publishers.Count == 0) MessageBox.Show("No publishers found matching your search.", "Search Results", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
+            catch (Exception exception) { DisplayError("Search Publishers", exception); }
         }
 
         private void btnAddPublisher_Click(object sender, EventArgs e)
         {
             ClearFields();
-            MessageBox.Show("Form cleared and ready for new publisher entry.\n\nNote: Changes are temporary and will not persist after closing.", 
-                "Add Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Form cleared and ready for a new publisher.", "Add Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private void btnSave_Click(object sender, EventArgs e)
         {
-            // Validate required fields
-            if (string.IsNullOrWhiteSpace(txtPublisherName.Text))
-            {
-                MessageBox.Show("Please enter Publisher Name.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtPublisherName.Focus();
-                return;
-            }
-
-            // Validate email format if provided
-            if (!IsValidEmail(txtEmail.Text))
-            {
-                MessageBox.Show("Please enter a valid email address (e.g., example@domain.com).", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtEmail.Focus();
-                return;
-            }
-
-            // Create new publisher entry
-            PublisherEntry newPublisher = new PublisherEntry
-            {
-                PublisherId = nextPublisherId++,
-                PublisherName = txtPublisherName.Text,
-                ContactPerson = txtContactPerson.Text,
-                Email = txtEmail.Text,
-                Phone = txtPhone.Text,
-                Address = txtAddress.Text,
-                Website = txtWebsite.Text
-            };
-
+            Publisher publisher = ReadForm();
+            if (publisher == null) return;
             try
             {
-                publisherService.Add(new Publisher
-                {
-                    PublisherId = newPublisher.PublisherId,
-                    PublisherName = newPublisher.PublisherName,
-                    ContactPerson = newPublisher.ContactPerson,
-                    Email = newPublisher.Email,
-                    Phone = newPublisher.Phone,
-                    Address = newPublisher.Address,
-                    Website = newPublisher.Website
-                });
+                publisherService.Add(publisher);
+                MessageBox.Show("Publisher saved successfully.", "Publishers", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ClearFields();
+                LoadPublishers();
             }
-            catch (Exception exception)
-            {
-                MessageBox.Show(exception.Message, "Save Publisher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
-
-            tempPublishers.Add(newPublisher);
-
-            MessageBox.Show("Publisher saved successfully (temporary).\n\nNote: Changes will not persist after closing the application.", 
-                "Save Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-            ClearFields();
-            RefreshDataGrid();
+            catch (Exception exception) { DisplayError("Save Publisher", exception); }
         }
 
         private void btnUpdate_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtPublisherName.Text))
+            Publisher selected = GetSelectedPublisher();
+            if (selected == null)
             {
-                MessageBox.Show("Please enter Publisher Name to update.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show("Please select a publisher to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-
-            if (!IsValidEmail(txtEmail.Text))
+            Publisher publisher = ReadForm();
+            if (publisher == null) return;
+            publisher.PublisherId = selected.PublisherId;
+            publisher.Status = selected.Status;
+            try
             {
-                MessageBox.Show("Please enter a valid email address (e.g., example@domain.com).", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                txtEmail.Focus();
-                return;
-            }
-
-            if (dgvPublishers.SelectedRows.Count == 0)
-            {
-                MessageBox.Show("Please select a publisher from the list to update.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            // Find the selected publisher and update it
-            int selectedRowIndex = dgvPublishers.SelectedRows[0].Index;
-            if (selectedRowIndex < tempPublishers.Count)
-            {
-                PublisherEntry publisher = tempPublishers[selectedRowIndex];
-                try
-                {
-                    publisherService.Update(new Publisher
-                    {
-                        PublisherId = publisher.PublisherId,
-                        PublisherName = txtPublisherName.Text,
-                        ContactPerson = txtContactPerson.Text,
-                        Email = txtEmail.Text,
-                        Phone = txtPhone.Text,
-                        Address = txtAddress.Text,
-                        Website = txtWebsite.Text
-                    });
-                }
-                catch (Exception exception)
-                {
-                    MessageBox.Show(exception.Message, "Update Publisher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
-                publisher.PublisherName = txtPublisherName.Text;
-                publisher.ContactPerson = txtContactPerson.Text;
-                publisher.Email = txtEmail.Text;
-                publisher.Phone = txtPhone.Text;
-                publisher.Address = txtAddress.Text;
-                publisher.Website = txtWebsite.Text;
-
-                MessageBox.Show("Publisher updated successfully (temporary).\n\nNote: Changes will not persist after closing the application.",
-                    "Update Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
+                publisherService.Update(publisher);
+                MessageBox.Show("Publisher updated successfully.", "Publishers", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 ClearFields();
-                RefreshDataGrid();
+                LoadPublishers();
             }
+            catch (Exception exception) { DisplayError("Update Publisher", exception); }
         }
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            if (dgvPublishers.SelectedRows.Count == 0)
+            Publisher selected = GetSelectedPublisher();
+            if (selected == null)
             {
-                MessageBox.Show("Please select a publisher from the list to delete.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show("Please select a publisher to deactivate.", "Selection Required", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-
-            DialogResult result = MessageBox.Show("Are you sure you want to delete this publisher?\n\nThis action is temporary and cannot be undone until you close the application.", 
-                "Confirm Delete", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
-
-            if (result == DialogResult.Yes)
+            if (MessageBox.Show("Deactivate the selected publisher?", "Confirm Deactivate", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            try
             {
-                int selectedRowIndex = dgvPublishers.SelectedRows[0].Index;
-                if (selectedRowIndex < tempPublishers.Count)
-                {
-                    try
-                    {
-                        publisherService.Delete(tempPublishers[selectedRowIndex].PublisherId);
-                    }
-                    catch (Exception exception)
-                    {
-                        MessageBox.Show(exception.Message, "Delete Publisher", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
-
-                    tempPublishers.RemoveAt(selectedRowIndex);
-                    MessageBox.Show("Publisher deleted successfully (temporary).", "Delete Publisher", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    ClearFields();
-                    RefreshDataGrid();
-                }
+                publisherService.Deactivate(selected.PublisherId);
+                MessageBox.Show("Publisher deactivated successfully.", "Publishers", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                LoadPublishers();
             }
+            catch (Exception exception) { DisplayError("Deactivate Publisher", exception); }
         }
 
-        private void btnClear_Click(object sender, EventArgs e)
-        {
-            ClearFields();
-        }
-
-        private void ClearFields()
-        {
-            txtPublisherName.Clear();
-            txtContactPerson.Clear();
-            txtEmail.Clear();
-            txtPhone.Clear();
-            txtAddress.Clear();
-            txtWebsite.Clear();
-            txtPublisherName.Focus();
-            dgvPublishers.ClearSelection();
-        }
+        private void btnClear_Click(object sender, EventArgs e) { ClearFields(); }
 
         private void dgvPublishers_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            // Load selected publisher into form
-            if (e.RowIndex >= 0 && e.RowIndex < tempPublishers.Count)
-            {
-                PublisherEntry publisher = tempPublishers[e.RowIndex];
-                txtPublisherName.Text = publisher.PublisherName;
-                txtContactPerson.Text = publisher.ContactPerson;
-                txtEmail.Text = publisher.Email;
-                txtPhone.Text = publisher.Phone;
-                txtAddress.Text = publisher.Address;
-                txtWebsite.Text = publisher.Website;
-            }
+            Publisher selected = GetPublisherAt(e.RowIndex);
+            if (selected == null) return;
+            txtPublisherName.Text = selected.PublisherName;
+            txtContactPerson.Text = selected.ContactPerson;
+            txtEmail.Text = selected.Email;
+            txtPhone.Text = selected.Phone;
+            txtAddress.Text = selected.Address;
+            txtWebsite.Text = selected.Website;
         }
 
-        // Simple class to hold temporary publisher data
-        private class PublisherEntry
+        private Publisher ReadForm()
         {
-            public int PublisherId { get; set; }
-            public string PublisherName { get; set; }
-            public string ContactPerson { get; set; }
-            public string Email { get; set; }
-            public string Phone { get; set; }
-            public string Address { get; set; }
-            public string Website { get; set; }
+            if (string.IsNullOrWhiteSpace(txtPublisherName.Text))
+            {
+                MessageBox.Show("Publisher name is required.", "Validation Error", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return null;
+            }
+            return new Publisher
+            {
+                PublisherName = txtPublisherName.Text.Trim(), ContactPerson = txtContactPerson.Text.Trim(),
+                Email = txtEmail.Text.Trim(), Phone = txtPhone.Text.Trim(), Address = txtAddress.Text.Trim(), Website = txtWebsite.Text.Trim()
+            };
+        }
+
+        private Publisher GetSelectedPublisher() { return dgvPublishers.SelectedRows.Count == 0 ? null : GetPublisherAt(dgvPublishers.SelectedRows[0].Index); }
+        private Publisher GetPublisherAt(int rowIndex)
+        {
+            if (rowIndex < 0 || rowIndex >= dgvPublishers.Rows.Count) return null;
+            int id;
+            if (!int.TryParse(Convert.ToString(dgvPublishers.Rows[rowIndex].Cells[0].Value), out id)) return null;
+            return publishers.Find(item => item.PublisherId == id);
+        }
+        private void ClearFields()
+        {
+            txtPublisherName.Clear(); txtContactPerson.Clear(); txtEmail.Clear(); txtPhone.Clear(); txtAddress.Clear(); txtWebsite.Clear();
+            dgvPublishers.ClearSelection(); txtPublisherName.Focus();
+        }
+        private void DisplayError(string operation, Exception exception)
+        {
+            MessageBox.Show(operation + " failed.\n\n" + exception.Message, operation, MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
     }
 }

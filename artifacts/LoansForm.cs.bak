@@ -1,0 +1,115 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Windows.Forms;
+using LibraryManagementSystem.Models;
+using LibraryManagementSystem.Services;
+
+namespace LibraryManagementSystem
+{
+    public class LoansForm : Form
+    {
+        private readonly LoanService loanService = new LoanService();
+        private readonly TextBox txtMemberSearch = new TextBox();
+        private readonly TextBox txtCopySearch = new TextBox();
+        private readonly ComboBox cmbMembers = new ComboBox();
+        private readonly ComboBox cmbCopies = new ComboBox();
+        private readonly ComboBox cmbStatus = new ComboBox();
+        private readonly DateTimePicker dtpBorrowDate = new DateTimePicker();
+        private readonly Label lblDueDate = new Label();
+        private readonly TextBox txtSearch = new TextBox();
+        private readonly DataGridView dgvLoans = new DataGridView();
+        private readonly Button btnIssue = new Button();
+        private readonly Button btnRefresh = new Button();
+        private readonly Button btnClear = new Button();
+
+        public LoansForm()
+        {
+            Text = "Loans";
+            StartPosition = FormStartPosition.CenterScreen;
+            Size = new Size(1180, 720);
+            BackColor = Color.FromArgb(247, 245, 240);
+            Font = new Font("Segoe UI", 9F);
+            BuildForm();
+            UiTheme.Apply(this);
+            MinimumSize = new Size(860, 560);
+        }
+
+        private void BuildForm()
+        {
+            Label title = LabelOf("Loans", 20, 15, 20, true);
+            Label memberLabel = LabelOf("Active Member", 20, 62, 12, false);
+            Label copyLabel = LabelOf("Available Book Copy", 390, 62, 12, false);
+            Label dateLabel = LabelOf("Loan Date", 760, 62, 12, false);
+            Label dueLabel = LabelOf("Due Date", 900, 62, 12, false);
+            Label searchLabel = LabelOf("Search loans", 20, 170, 12, false);
+            Label statusLabel = LabelOf("Status", 370, 170, 12, false);
+
+            txtMemberSearch.SetBounds(20, 82, 150, 26);
+            txtCopySearch.SetBounds(390, 82, 150, 26);
+            cmbMembers.SetBounds(180, 82, 190, 26); cmbMembers.DropDownStyle = ComboBoxStyle.DropDownList;
+            cmbCopies.SetBounds(550, 82, 200, 26); cmbCopies.DropDownStyle = ComboBoxStyle.DropDownList;
+            dtpBorrowDate.SetBounds(760, 82, 125, 26); dtpBorrowDate.Value = DateTime.Today;
+            lblDueDate.SetBounds(900, 82, 120, 26); lblDueDate.BorderStyle = BorderStyle.FixedSingle; lblDueDate.TextAlign = ContentAlignment.MiddleLeft;
+            txtSearch.SetBounds(20, 190, 320, 26);
+            cmbStatus.SetBounds(370, 190, 130, 26); cmbStatus.DropDownStyle = ComboBoxStyle.DropDownList; cmbStatus.Items.AddRange(new[] { "All", "Active", "Overdue", "Returned", "Closed", "Lost" }); cmbStatus.SelectedIndex = 0;
+            btnIssue.Text = "Issue Book"; btnIssue.SetBounds(1020, 80, 120, 30); btnIssue.Click += btnIssue_Click;
+            btnRefresh.Text = "Refresh"; btnRefresh.SetBounds(520, 186, 90, 32); btnRefresh.Click += btnRefresh_Click;
+            btnClear.Text = "Clear Search"; btnClear.SetBounds(620, 186, 100, 32); btnClear.Click += btnClear_Click;
+            dgvLoans.SetBounds(20, 235, 1120, 420); dgvLoans.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right; dgvLoans.ReadOnly = true; dgvLoans.AllowUserToAddRows = false; dgvLoans.AutoGenerateColumns = true; dgvLoans.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+            Controls.AddRange(new Control[] { title, memberLabel, copyLabel, dateLabel, dueLabel, searchLabel, statusLabel, txtMemberSearch, txtCopySearch, cmbMembers, cmbCopies, dtpBorrowDate, lblDueDate, txtSearch, cmbStatus, btnIssue, btnRefresh, btnClear, dgvLoans });
+            txtMemberSearch.TextChanged += (s, e) => LoadMembers();
+            txtCopySearch.TextChanged += (s, e) => LoadCopies();
+            dtpBorrowDate.ValueChanged += (s, e) => UpdateDueDate();
+            Load += LoansForm_Load;
+            StyleButton(btnIssue, UiTheme.Gold, Color.White);
+            StyleButton(btnRefresh, UiTheme.Navy, Color.White);
+            StyleButton(btnClear, Color.White, UiTheme.PrimaryText);
+        }
+
+        private void LoansForm_Load(object sender, EventArgs e)
+        {
+            try { LoadMembers(); LoadCopies(); UpdateDueDate(); LoadLoans(); }
+            catch (Exception exception) { ShowError("Load Loans", exception); }
+        }
+
+        private void LoadMembers()
+        {
+            cmbMembers.DataSource = null; List<Member> members = loanService.GetEligibleMembers(txtMemberSearch.Text); cmbMembers.DataSource = members; cmbMembers.DisplayMember = "FullName"; cmbMembers.ValueMember = "MemberId"; cmbMembers.SelectedIndex = members.Count == 0 ? -1 : 0;
+        }
+
+        private void LoadCopies()
+        {
+            cmbCopies.DataSource = null; List<BookCopy> copies = loanService.GetAvailableCopies(txtCopySearch.Text); cmbCopies.DataSource = copies; cmbCopies.DisplayMember = "AccessionNumber"; cmbCopies.ValueMember = "BookCopyId"; cmbCopies.SelectedIndex = copies.Count == 0 ? -1 : 0;
+        }
+
+        private void LoadLoans()
+        {
+            dgvLoans.DataSource = null; dgvLoans.DataSource = loanService.Search(txtSearch.Text, cmbStatus.SelectedItem == null ? "All" : cmbStatus.SelectedItem.ToString());
+        }
+
+        private void UpdateDueDate()
+        {
+            try { lblDueDate.Text = loanService.GetDefaultDueDate(dtpBorrowDate.Value).ToShortDateString(); }
+            catch { lblDueDate.Text = "Unavailable"; }
+        }
+
+        private void btnIssue_Click(object sender, EventArgs e)
+        {
+            if (cmbMembers.SelectedValue == null || cmbCopies.SelectedValue == null) { ShowError("Issue Loan", new InvalidOperationException("Select an active member and an available book copy.")); return; }
+            try
+            {
+                loanService.Issue(Convert.ToInt32(cmbMembers.SelectedValue), Convert.ToInt32(cmbCopies.SelectedValue), dtpBorrowDate.Value, string.Empty);
+                MessageBox.Show("Book issued successfully.", "Loans", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                LoadMembers(); LoadCopies(); LoadLoans(); UpdateDueDate();
+            }
+            catch (Exception exception) { ShowError("Issue Loan", exception); }
+        }
+
+        private void btnRefresh_Click(object sender, EventArgs e) { try { LoadMembers(); LoadCopies(); LoadLoans(); UpdateDueDate(); } catch (Exception exception) { ShowError("Refresh Loans", exception); } }
+        private void btnClear_Click(object sender, EventArgs e) { txtSearch.Clear(); cmbStatus.SelectedIndex = 0; LoadLoans(); }
+        private static Label LabelOf(string text, int x, int y, int size, bool title) { return new Label { Text=text, Location=new Point(x,y), AutoSize=true, ForeColor=Color.FromArgb(23,43,77), Font=new Font("Segoe UI", title?20F:9F, title?FontStyle.Bold:FontStyle.Regular) }; }
+        private static void StyleButton(Button button, Color back, Color fore) { button.BackColor=back; button.ForeColor=fore; button.FlatStyle=FlatStyle.Flat; button.FlatAppearance.BorderSize=0; }
+        private void ShowError(string operation, Exception exception) { MessageBox.Show(operation + " failed.\n\n" + exception.Message, operation, MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+    }
+}

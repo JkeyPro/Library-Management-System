@@ -5,10 +5,11 @@ namespace LibraryManagementSystem.Interfaces
 {
     public interface IMemberRepository
     {
-        void Add(Member member);
         List<Member> GetAll();
         Member GetById(int memberId);
+        List<Member> Search(string searchTerm);
+        void Add(Member member);
         void Update(Member member);
-        void Delete(int memberId);
+        void Deactivate(int memberId);
     }
 }

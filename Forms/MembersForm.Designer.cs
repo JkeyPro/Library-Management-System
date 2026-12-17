@@ -29,7 +29,7 @@ namespace LibraryManagementSystem
         private void InitializeComponent()
         {
             this.pnlHeader = new System.Windows.Forms.Panel();
-            this.btnAddMember = new System.Windows.Forms.Button();
+            this.btnAddMember = new LibraryManagementSystem.ThemedButton();
             this.btnSearch = new System.Windows.Forms.Button();
             this.txtSearch = new System.Windows.Forms.TextBox();
             this.lblSubtitle = new System.Windows.Forms.Label();
@@ -563,7 +563,7 @@ namespace LibraryManagementSystem
         #endregion
 
         private System.Windows.Forms.Panel pnlHeader;
-        private System.Windows.Forms.Button btnAddMember;
+        private LibraryManagementSystem.ThemedButton btnAddMember;
         private System.Windows.Forms.Button btnSearch;
         private System.Windows.Forms.TextBox txtSearch;
         private System.Windows.Forms.Label lblSubtitle;

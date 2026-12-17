@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -89,13 +89,40 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="DBContext\AuthorRepository.cs" />
+    <Compile Include="DBContext\ActivityLogRepository.cs" />
+    <Compile Include="DBContext\BookCopyRepository.cs" />
     <Compile Include="DBContext\BookRepository.cs" />
+    <Compile Include="DBContext\CategoryRepository.cs" />
+    <Compile Include="DBContext\LoanRepository.cs" />
+    <Compile Include="DBContext\MemberRepository.cs" />
     <Compile Include="DBContext\MySqlLibraryContext.cs" />
+    <Compile Include="DBContext\PublisherRepository.cs" />
+    <Compile Include="DBContext\SettingsRepository.cs" />
+    <Compile Include="DBContext\UserRepository.cs" />
+    <Compile Include="Forms\AdminDashboardForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ActivityLogsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\AdminDashboardForm.Designer.cs">
+      <DependentUpon>AdminDashboardForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\AuthorDialogForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\AuthorsForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\AuthorsForm.Designer.cs">
       <DependentUpon>AuthorsForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\BookCopiesForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\BookCopiesForm.Designer.cs">
+      <DependentUpon>BookCopiesForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\BooksForm.cs">
       <SubType>Form</SubType>
@@ -103,14 +130,14 @@
     <Compile Include="Forms\BooksForm.Designer.cs">
       <DependentUpon>BooksForm.cs</DependentUpon>
     </Compile>
-    <Compile Include="Forms\BorrowReturnForm.cs">
-      <SubType>Form</SubType>
-    </Compile>
     <Compile Include="Forms\CategoriesForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\CategoriesForm.Designer.cs">
       <DependentUpon>CategoriesForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\CategoryDialog.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\DashboardForm.cs">
       <SubType>Form</SubType>
@@ -118,11 +145,29 @@
     <Compile Include="Forms\DashboardForm.Designer.cs">
       <DependentUpon>DashboardForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\FinesPaymentsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\FirstAdminSetupForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\LoansForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\ReturnBookForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\LoginForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\LoginForm.Designer.cs">
       <DependentUpon>LoginForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\MainShellForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\MainShellForm.Designer.cs">
+      <DependentUpon>MainShellForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\MembersForm.cs">
       <SubType>Form</SubType>
@@ -130,11 +175,29 @@
     <Compile Include="Forms\MembersForm.Designer.cs">
       <DependentUpon>MembersForm.cs</DependentUpon>
     </Compile>
+    <Compile Include="Forms\LibrarianAccountDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="Forms\PublishersForm.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\PublishersForm.Designer.cs">
       <DependentUpon>PublishersForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\PublisherDialogForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\UserEditDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\CreateUserDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\UserManagementForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Forms\UserManagementForm.Designer.cs">
+      <DependentUpon>UserManagementForm.cs</DependentUpon>
     </Compile>
     <Compile Include="Forms\ReportsForm.cs">
       <SubType>Form</SubType>
@@ -143,30 +206,85 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Forms\UiTheme.cs" />
+    <Compile Include="UI\AppTheme.cs" />
+    <Compile Include="UI\CardPanel.cs" />
+    <Compile Include="UI\IconProvider.cs" />
+    <Compile Include="UI\PageHeader.cs" />
+    <Compile Include="UI\SidebarButton.cs" />
+    <Compile Include="UI\StatCard.cs" />
+    <Compile Include="UI\ThemedButton.cs" />
+    <Compile Include="UI\ThemedGrid.cs" />
+    <Compile Include="Interfaces\IAuthorRepository.cs" />
+    <Compile Include="Interfaces\IActivityLogRepository.cs" />
+    <Compile Include="Interfaces\IBookCopyRepository.cs" />
     <Compile Include="Interfaces\IBookRepository.cs" />
+    <Compile Include="Interfaces\ICategoryRepository.cs" />
     <Compile Include="Interfaces\ILoanRepository.cs" />
+    <Compile Include="Interfaces\IFineRepository.cs" />
     <Compile Include="Interfaces\IMemberRepository.cs" />
+    <Compile Include="Interfaces\IPublisherRepository.cs" />
+    <Compile Include="Interfaces\ISettingsRepository.cs" />
+    <Compile Include="Interfaces\IUserRepository.cs" />
     <Compile Include="Models\Author.cs" />
+    <Compile Include="Models\ActivityLog.cs" />
     <Compile Include="Models\Book.cs" />
+    <Compile Include="Models\BookCopy.cs" />
+    <Compile Include="Models\BookCopySummary.cs" />
     <Compile Include="Models\Category.cs" />
     <Compile Include="Models\Loan.cs" />
+    <Compile Include="Models\FineRecord.cs" />
+    <Compile Include="Models\PaymentRecord.cs" />
+    <Compile Include="Models\OverdueMemberRecord.cs" />
+    <Compile Include="Models\FineSummary.cs" />
     <Compile Include="Models\Member.cs" />
     <Compile Include="Models\Publisher.cs" />
+    <Compile Include="Models\SystemSetting.cs" />
+    <Compile Include="Models\User.cs" />
+    <Compile Include="Models\UserCredential.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Services\AuthenticationService.cs" />
+    <Compile Include="Services\ActivityLogService.cs" />
     <Compile Include="Services\AuthorService.cs" />
+    <Compile Include="Services\AuthorizationGuard.cs" />
+    <Compile Include="Services\BookCopyService.cs" />
     <Compile Include="Services\BookService.cs" />
     <Compile Include="Services\CategoryService.cs" />
     <Compile Include="Services\LoanService.cs" />
+    <Compile Include="Services\FineService.cs" />
     <Compile Include="Services\MemberService.cs" />
+    <Compile Include="Services\PasswordHasher.cs" />
     <Compile Include="Services\PublisherService.cs" />
-    <Compile Include="TemporaryLibraryData.cs" />
+    <Compile Include="Services\SettingsService.cs" />
+    <Compile Include="Services\UserSession.cs" />
+    <Compile Include="Services\UserManagementService.cs" />
+    <Compile Include="DBContext\FineRepository.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="App.config" />
     <None Include="packages.config" />
+    <None Include="_verify.ps1" />
+    <None Include="migrations\002_physical_book_copies.sql" />
+    <None Include="migrations\002_physical_book_copies.verify.sql" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Forms\MainShellForm.resx">
+      <DependentUpon>MainShellForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\PublisherDialogForm.resx">
+      <DependentUpon>PublisherDialogForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\ReturnBookForm.resx">
+      <DependentUpon>ReturnBookForm.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Forms\UserManagementForm.resx">
+      <DependentUpon>UserManagementForm.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Forms\AdminDashboardForm.resx">
+      <DependentUpon>AdminDashboardForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="Forms\AuthorsForm.resx">
       <DependentUpon>AuthorsForm.cs</DependentUpon>
     </EmbeddedResource>
@@ -190,7 +308,46 @@
     </EmbeddedResource>
   </ItemGroup>
   <ItemGroup>
-    <Content Include="LibraryManagementSystem.csproj.user" />
+    <EmbeddedResource Include="Resources\bonga-library-logo.png">
+      <LogicalName>Bonga_LMS.Resources.bonga-library-logo.png</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\Icons\add.png">
+      <LogicalName>Icons.add.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\auditlogs.png">
+      <LogicalName>Icons.auditlogs.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\books.png">
+      <LogicalName>Icons.books.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\borrow.png">
+      <LogicalName>Icons.borrow.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\dashboard.png">
+      <LogicalName>Icons.dashboard.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\logout.png">
+      <LogicalName>Icons.logout.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\members.png">
+      <LogicalName>Icons.members.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\reports.png">
+      <LogicalName>Icons.reports.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\return.png">
+      <LogicalName>Icons.return.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\Icons\settings.png">
+      <LogicalName>Icons.settings.png</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="Forms\DashboardForm.cs.txt" />
+    <Content Include="Forms\DashboardForm.Designer.txt" />
+    <Content Include="Forms\LoansForm.cs.txt" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>

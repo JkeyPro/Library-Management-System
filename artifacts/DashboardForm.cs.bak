@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using System.Drawing;
+using System.Linq;
+using System.Windows.Forms;
+using LibraryManagementSystem.DBContext;
+using LibraryManagementSystem.Models;
+using LibraryManagementSystem.Services;
+
+namespace LibraryManagementSystem
+{
+    public partial class DashboardForm : Form
+    {
+        private readonly BookService books = new BookService(new BookRepository());
+        private readonly BookCopyService copies = new BookCopyService(new BookCopyRepository(), new BookRepository());
+        private readonly MemberService members = new MemberService(new MemberRepository());
+        private readonly LoanService loans = new LoanService();
+        private readonly Action<string> navigate;
+        private readonly bool embedded;
+
+        public DashboardForm() : this(false, null) { }
+        public DashboardForm(bool embedded) : this(embedded, null) { }
+        public DashboardForm(bool embedded, Action<string> navigate)
+        {
+            this.embedded = embedded; this.navigate = navigate;
+            InitializeComponent();
+            ConfigureDashboard();
+        }
+
+        private void ConfigureDashboard()
+        {
+            Text = "Bonga LMS";
+            lblWelcomeMessage.Text = "Welcome, " + UserSession.DisplayName + "     " + UserSession.Role + "     " + DateTime.Now.ToString("MMMM dd, yyyy  hh:mm tt");
+            if (embedded) pnlHeader.Visible = false;
+            btnQuickAddBook.Enabled = UserSession.HasPermission("BOOK_CREATE");
+            btnQuickViewBooks.Enabled = UserSession.HasPermission("BOOK_VIEW");
+            btnQuickBorrow.Enabled = UserSession.HasPermission("LOAN_CREATE");
+            btnQuickReturn.Enabled = UserSession.HasPermission("LOAN_RETURN");
+            BuildCalendar();
+            LoadDashboardData();
+        }
+
+        private void BuildCalendar()
+        {
+            lblCalendarTitle.Text = "Library Calendar     " + DateTime.Now.ToString("MMMM yyyy");
+            tlpCalendar.SuspendLayout();
+            tlpCalendar.Controls.Clear();
+            string[] names = { "M", "T", "W", "T", "F", "S", "S" };
+            for (int c = 0; c < 7; c++)
+                tlpCalendar.Controls.Add(new Label { Text = names[c], Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, ForeColor = AppTheme.TextMuted, Font = AppTheme.FontSmall }, c, 0);
+            DateTime today = DateTime.Today;
+            int offset = ((int)new DateTime(today.Year, today.Month, 1).DayOfWeek + 6) % 7;
+            for (int day = 1; day <= DateTime.DaysInMonth(today.Year, today.Month); day++)
+            {
+                int cell = offset + day - 1; bool current = day == today.Day;
+                tlpCalendar.Controls.Add(new Label { Text = day.ToString(), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, ForeColor = current ? AppTheme.Navy : AppTheme.TextPrimary, BackColor = current ? AppTheme.Gold : Color.Transparent, Font = current ? AppTheme.FontBodyBold : AppTheme.FontSmall }, cell % 7, 1 + cell / 7);
+            }
+            tlpCalendar.ResumeLayout(true);
+        }
+
+        private void btnQuickAddBook_Click(object sender, EventArgs e) { ShowAddBookPanel(); }
+        private void btnQuickViewBooks_Click(object sender, EventArgs e) { NavigateOrOpen("Books", () => new BooksForm().ShowDialog(this)); }
+        private void btnQuickBorrow_Click(object sender, EventArgs e) { NavigateOrOpen("Borrow / Return", () => new LoansForm().ShowDialog(this)); }
+        private void btnQuickReturn_Click(object sender, EventArgs e) { NavigateOrOpen("Return Book", () => new ReturnBookForm().ShowDialog(this)); }
+        private void btnClearBook_Click(object sender, EventArgs e) { ClearAddBookFields(); }
+        private void btnCancelBook_Click(object sender, EventArgs e) { CloseAddBookPanel(); }
+
+        private void ShowAddBookPanel()
+        {
+            if (!UserSession.HasPermission("BOOK_CREATE")) { MessageBox.Show("You are not authorized to add books.", "Access denied", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            PlaceAddBookPanel();
+            pnlAddBook.Visible = true; pnlAddBook.BringToFront();
+            LoadBookChoices();
+        }
+
+        private void DashboardForm_Resize(object sender, EventArgs e) { PlaceAddBookPanel(); }
+        private void PlaceAddBookPanel()
+        {
+            pnlAddBook.Width = Math.Min(480, Math.Max(330, ClientSize.Width - 24));
+            pnlAddBook.Location = new Point(Math.Max(12, ClientSize.Width - pnlAddBook.Width - 26), Math.Max(12, (ClientSize.Height - pnlAddBook.Height) / 2));
+        }
+
+        private void flpPopular_SizeChanged(object sender, EventArgs e)
+        {
+            int w = Math.Max(100, flpPopular.ClientSize.Width - flpPopular.Padding.Horizontal);
+            foreach (Control c in flpPopular.Controls) c.Width = w;
+        }
+
+        private void LoadBookChoices() { try { cboCategory.DataSource = books.GetCategories(); cboCategory.DisplayMember = "CategoryName"; cboCategory.ValueMember = "CategoryId"; cboAuthor.DataSource = books.GetAuthors(); cboAuthor.DisplayMember = "FirstName"; cboAuthor.ValueMember = "AuthorId"; } catch (Exception ex) { MessageBox.Show("Book categories and authors could not be loaded: " + ex.Message, "Quick Add Book", MessageBoxButtons.OK, MessageBoxIcon.Warning); } }
+        private void ClearAddBookFields() { txtIsbn.Clear(); txtBookTitle.Clear(); if (cboCategory.Items.Count > 0) cboCategory.SelectedIndex = 0; if (cboAuthor.Items.Count > 0) cboAuthor.SelectedIndex = 0; nudCopies.Value = 1; }
+        private void CloseAddBookPanel() { pnlAddBook.Visible = false; }
+
+        private void AddBook_Click(object sender, EventArgs e)
+        {
+            btnSaveBook.Enabled = false;
+            try
+            {
+                UserSession.RequirePermission("BOOK_CREATE");
+                if (string.IsNullOrWhiteSpace(txtIsbn.Text) || string.IsNullOrWhiteSpace(txtBookTitle.Text)) throw new InvalidOperationException("ISBN and book title are required.");
+                if (cboCategory.SelectedValue == null || cboAuthor.SelectedValue == null) throw new InvalidOperationException("Select a category and author.");
+                int authorId = Convert.ToInt32(cboAuthor.SelectedValue);
+                Book book = new Book { ISBN = txtIsbn.Text.Trim(), Title = txtBookTitle.Text.Trim(), CategoryId = Convert.ToInt32(cboCategory.SelectedValue), AuthorId = authorId, AuthorIds = new List<int> { authorId } };
+                books.Add(book); Book saved = books.GetAll().First(x => string.Equals(x.ISBN, book.ISBN, StringComparison.OrdinalIgnoreCase));
+                for (int i = 1; i <= nudCopies.Value; i++) copies.Add(new BookCopy { BookId = saved.BookId, AccessionNumber = book.ISBN + "-" + i.ToString("000"), ConditionCode = "Good", AvailabilityStatus = "Available", AcquisitionDate = DateTime.Today });
+                MessageBox.Show("Book and copies added successfully.", "Quick Add Book", MessageBoxButtons.OK, MessageBoxIcon.Information); CloseAddBookPanel(); LoadDashboardData();
+            }
+            catch (Exception ex) { MessageBox.Show(ex.Message, "Quick Add Book", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+            finally { btnSaveBook.Enabled = true; }
+        }
+
+        private void LoadDashboardData()
+        {
+            SetCount(statBooks, () => books.GetAll().Count, "Books");
+            SetCount(statMembers, () => members.GetAll().Count, "Members");
+            List<Loan> loanData = null;
+            try { loanData = loans.GetAll(); statLoans.Value = loanData.Count(x => string.Equals(x.Status, "Active", StringComparison.OrdinalIgnoreCase)).ToString("N0"); statReturnRate.Value = loanData.Count == 0 ? "0%" : (loanData.Count(x => string.Equals(x.Status, "Returned", StringComparison.OrdinalIgnoreCase)) * 100 / loanData.Count).ToString() + "%"; dataTip.SetToolTip(statLoans, "Loaded from database loans query."); }
+            catch (UnauthorizedAccessException ex) { statLoans.Value = statReturnRate.Value = "—"; dataTip.SetToolTip(statLoans, "Loan count unavailable: " + ex.Message); dataTip.SetToolTip(statReturnRate, "Return rate unavailable: " + ex.Message); }
+            catch (Exception ex) { statLoans.Value = statReturnRate.Value = "—"; dataTip.SetToolTip(statLoans, "Loan database query failed: " + ex.Message); dataTip.SetToolTip(statReturnRate, "Return rate database query failed: " + ex.Message); }
+            flpPopular.Controls.Clear();
+            if (loanData != null)
+                foreach (var item in loanData.GroupBy(x => x.BookTitle).OrderByDescending(x => x.Count()).Take(5))
+                    flpPopular.Controls.Add(new Label { Text = item.Key + "   " + item.Count() + " borrows", Width = Math.Max(100, flpPopular.ClientSize.Width - flpPopular.Padding.Horizontal), Height = 32, ForeColor = AppTheme.TextPrimary, Font = AppTheme.FontBodyBold, Padding = new Padding(3), AutoEllipsis = true });
+            bool any = flpPopular.Controls.Count > 0;
+            flpPopular.Visible = any; lblPopularBooksEmpty.Visible = !any;
+        }
+
+        private void SetCount(StatCard card, Func<int> count, string name) { try { card.Value = count().ToString("N0"); dataTip.SetToolTip(card, "Loaded from database " + name.ToLowerInvariant() + " query."); } catch (UnauthorizedAccessException ex) { card.Value = "—"; dataTip.SetToolTip(card, name + " unavailable: " + ex.Message); } catch (Exception ex) { card.Value = "—"; dataTip.SetToolTip(card, name + " database query failed: " + ex.Message); } }
+
+        private void btnDashboard_Click(object sender, EventArgs e) { }
+        private void btnBooks_Click(object sender, EventArgs e) { OpenAuthorized("BOOK_VIEW", () => NavigateOrOpen("Books", () => new BooksForm().ShowDialog(this))); }
+        private void btnMembers_Click(object sender, EventArgs e) { OpenAuthorized("MEMBER_VIEW", () => NavigateOrOpen("Members", () => new MembersForm().ShowDialog(this))); }
+        private void btnBorrowBooks_Click(object sender, EventArgs e) { OpenAuthorized("LOAN_CREATE", () => NavigateOrOpen("Borrow / Return", () => new LoansForm().ShowDialog(this))); }
+        private void btnReturnBooks_Click(object sender, EventArgs e) { OpenAuthorized("LOAN_RETURN", () => MessageBox.Show("Database-backed book return processing is not implemented.", "Return Book", MessageBoxButtons.OK, MessageBoxIcon.Information)); }
+        private void btnReports_Click(object sender, EventArgs e) { OpenAuthorized("REPORT_VIEW", () => NavigateOrOpen("Reports", () => new ReportsForm().ShowDialog(this))); }
+        private void btnSettings_Click(object sender, EventArgs e) { OpenAuthorized("SETTINGS_MANAGE", () => NavigateOrOpen("Settings", () => new SettingsForm().ShowDialog(this))); }
+        private void btnUserManagement_Click(object sender, EventArgs e) { OpenAuthorized("USER_MANAGE", () => NavigateOrOpen("User Management", () => new UserManagementForm().ShowDialog(this))); }
+        private void btnFinesPayments_Click(object sender, EventArgs e) { MessageBox.Show("Fines and payments are not available in this release.", "Unavailable", MessageBoxButtons.OK, MessageBoxIcon.Information); }
+        private void btnReservations_Click(object sender, EventArgs e) { OpenAuthorized("BOOK_VIEW", () => NavigateOrOpen("Books", () => new BookCopiesForm().ShowDialog(this))); }
+        private void btnPublishers_Click(object sender, EventArgs e) { OpenAuthorized("BOOK_UPDATE", () => NavigateOrOpen("Books", () => new PublishersForm().ShowDialog(this))); }
+        private void btnAuthors_Click(object sender, EventArgs e) { OpenAuthorized("BOOK_UPDATE", () => NavigateOrOpen("Books", () => new AuthorsForm().ShowDialog(this))); }
+        private void btnCategories_Click(object sender, EventArgs e) { OpenAuthorized("BOOK_UPDATE", () => NavigateOrOpen("Books", () => new CategoriesForm().ShowDialog(this))); }
+        private void btnLogout_Click(object sender, EventArgs e) { UserSession.Clear(); Close(); }
+        private void OpenAuthorized(string permission, Action action) { try { UserSession.RequirePermission(permission); action(); } catch (UnauthorizedAccessException ex) { MessageBox.Show(ex.Message, "Access denied", MessageBoxButtons.OK, MessageBoxIcon.Warning); } }
+        private void NavigateOrOpen(string page, Action legacyAction) { if (embedded && navigate != null) navigate(page); else legacyAction(); }
+        private void DashboardForm_Load(object sender, EventArgs e) { }
+        private void pnlMain_Paint(object sender, PaintEventArgs e) { }
+    }
+}

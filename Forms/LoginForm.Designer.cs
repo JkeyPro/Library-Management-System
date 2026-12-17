@@ -28,10 +28,10 @@ namespace LibraryManagementSystem
         /// </summary>
         private void InitializeComponent()
         {
-            this.pnlLoginPanel = new System.Windows.Forms.Panel();
+            this.pnlLoginPanel = new LibraryManagementSystem.CardPanel();
             this.lblFooter = new System.Windows.Forms.Label();
-            this.btnExit = new System.Windows.Forms.Button();
-            this.btnLogin = new System.Windows.Forms.Button();
+            this.btnExit = new LibraryManagementSystem.ThemedButton();
+            this.btnLogin = new LibraryManagementSystem.ThemedButton();
             this.chkShowPassword = new System.Windows.Forms.CheckBox();
             this.txtPassword = new System.Windows.Forms.TextBox();
             this.lblPassword = new System.Windows.Forms.Label();
@@ -55,9 +55,9 @@ namespace LibraryManagementSystem
             this.pnlLoginPanel.Controls.Add(this.lblUsername);
             this.pnlLoginPanel.Controls.Add(this.lblSubtitle);
             this.pnlLoginPanel.Controls.Add(this.lblTitle);
-            this.pnlLoginPanel.Location = new System.Drawing.Point(150, 100);
+            this.pnlLoginPanel.Location = new System.Drawing.Point(61, 155);
             this.pnlLoginPanel.Name = "pnlLoginPanel";
-            this.pnlLoginPanel.Size = new System.Drawing.Size(610, 500);
+            this.pnlLoginPanel.Size = new System.Drawing.Size(609, 512);
             this.pnlLoginPanel.TabIndex = 0;
             // 
             // lblFooter
@@ -65,7 +65,7 @@ namespace LibraryManagementSystem
             this.lblFooter.AutoSize = true;
             this.lblFooter.Font = new System.Drawing.Font("Segoe UI", 8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblFooter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(150)))), ((int)(((byte)(150)))), ((int)(((byte)(150)))));
-            this.lblFooter.Location = new System.Drawing.Point(130, 460);
+            this.lblFooter.Location = new System.Drawing.Point(90, 507);
             this.lblFooter.Name = "lblFooter";
             this.lblFooter.Size = new System.Drawing.Size(185, 19);
             this.lblFooter.TabIndex = 6;
@@ -78,7 +78,7 @@ namespace LibraryManagementSystem
             this.btnExit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnExit.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnExit.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
-            this.btnExit.Location = new System.Drawing.Point(260, 310);
+            this.btnExit.Location = new System.Drawing.Point(232, 427);
             this.btnExit.Name = "btnExit";
             this.btnExit.Size = new System.Drawing.Size(200, 45);
             this.btnExit.TabIndex = 5;
@@ -93,7 +93,7 @@ namespace LibraryManagementSystem
             this.btnLogin.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnLogin.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnLogin.ForeColor = System.Drawing.Color.White;
-            this.btnLogin.Location = new System.Drawing.Point(40, 310);
+            this.btnLogin.Location = new System.Drawing.Point(13, 427);
             this.btnLogin.Name = "btnLogin";
             this.btnLogin.Size = new System.Drawing.Size(200, 45);
             this.btnLogin.TabIndex = 4;
@@ -106,7 +106,7 @@ namespace LibraryManagementSystem
             this.chkShowPassword.AutoSize = true;
             this.chkShowPassword.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.chkShowPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(80)))), ((int)(((byte)(80)))), ((int)(((byte)(80)))));
-            this.chkShowPassword.Location = new System.Drawing.Point(40, 265);
+            this.chkShowPassword.Location = new System.Drawing.Point(22, 397);
             this.chkShowPassword.Name = "chkShowPassword";
             this.chkShowPassword.Size = new System.Drawing.Size(132, 24);
             this.chkShowPassword.TabIndex = 3;
@@ -118,7 +118,7 @@ namespace LibraryManagementSystem
             // 
             this.txtPassword.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtPassword.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtPassword.Location = new System.Drawing.Point(40, 225);
+            this.txtPassword.Location = new System.Drawing.Point(22, 340);
             this.txtPassword.Name = "txtPassword";
             this.txtPassword.Size = new System.Drawing.Size(420, 30);
             this.txtPassword.TabIndex = 2;
@@ -129,7 +129,7 @@ namespace LibraryManagementSystem
             this.lblPassword.AutoSize = true;
             this.lblPassword.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblPassword.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
-            this.lblPassword.Location = new System.Drawing.Point(40, 200);
+            this.lblPassword.Location = new System.Drawing.Point(18, 304);
             this.lblPassword.Name = "lblPassword";
             this.lblPassword.Size = new System.Drawing.Size(80, 23);
             this.lblPassword.TabIndex = 4;
@@ -139,7 +139,7 @@ namespace LibraryManagementSystem
             // 
             this.txtUsername.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
             this.txtUsername.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtUsername.Location = new System.Drawing.Point(40, 155);
+            this.txtUsername.Location = new System.Drawing.Point(22, 271);
             this.txtUsername.Name = "txtUsername";
             this.txtUsername.Size = new System.Drawing.Size(420, 30);
             this.txtUsername.TabIndex = 1;
@@ -149,7 +149,7 @@ namespace LibraryManagementSystem
             this.lblUsername.AutoSize = true;
             this.lblUsername.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblUsername.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(60)))), ((int)(((byte)(60)))), ((int)(((byte)(60)))));
-            this.lblUsername.Location = new System.Drawing.Point(40, 130);
+            this.lblUsername.Location = new System.Drawing.Point(18, 235);
             this.lblUsername.Name = "lblUsername";
             this.lblUsername.Size = new System.Drawing.Size(87, 23);
             this.lblUsername.TabIndex = 2;
@@ -160,7 +160,7 @@ namespace LibraryManagementSystem
             this.lblSubtitle.AutoSize = true;
             this.lblSubtitle.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(120)))), ((int)(((byte)(120)))), ((int)(((byte)(120)))));
-            this.lblSubtitle.Location = new System.Drawing.Point(40, 80);
+            this.lblSubtitle.Location = new System.Drawing.Point(202, 172);
             this.lblSubtitle.Name = "lblSubtitle";
             this.lblSubtitle.Size = new System.Drawing.Size(208, 23);
             this.lblSubtitle.TabIndex = 1;
@@ -171,7 +171,7 @@ namespace LibraryManagementSystem
             this.lblTitle.AutoSize = true;
             this.lblTitle.Font = new System.Drawing.Font("Segoe UI", 24F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.lblTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(25)))), ((int)(((byte)(45)))), ((int)(((byte)(85)))));
-            this.lblTitle.Location = new System.Drawing.Point(40, 30);
+            this.lblTitle.Location = new System.Drawing.Point(13, 90);
             this.lblTitle.Name = "lblTitle";
             this.lblTitle.Size = new System.Drawing.Size(567, 54);
             this.lblTitle.TabIndex = 0;
@@ -184,9 +184,10 @@ namespace LibraryManagementSystem
             this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(42)))), ((int)(((byte)(82)))));
             this.ClientSize = new System.Drawing.Size(896, 700);
             this.Controls.Add(this.pnlLoginPanel);
-            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
-            this.MaximizeBox = false;
-            this.MinimizeBox = false;
+            this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.Sizable;
+            this.MaximizeBox = true;
+            this.MinimizeBox = true;
+            this.MinimumSize = new System.Drawing.Size(640, 620);
             this.Name = "LoginForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Library Management System - Login";
@@ -199,7 +200,7 @@ namespace LibraryManagementSystem
 
         #endregion
 
-        private System.Windows.Forms.Panel pnlLoginPanel;
+        private LibraryManagementSystem.CardPanel pnlLoginPanel;
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Label lblUsername;
@@ -207,8 +208,8 @@ namespace LibraryManagementSystem
         private System.Windows.Forms.Label lblPassword;
         private System.Windows.Forms.TextBox txtPassword;
         private System.Windows.Forms.CheckBox chkShowPassword;
-        private System.Windows.Forms.Button btnLogin;
-        private System.Windows.Forms.Button btnExit;
+        private LibraryManagementSystem.ThemedButton btnLogin;
+        private LibraryManagementSystem.ThemedButton btnExit;
         private System.Windows.Forms.Label lblFooter;
     }
 }

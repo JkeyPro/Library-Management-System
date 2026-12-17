@@ -1,88 +1,99 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LibraryManagementSystem.Interfaces;
 using LibraryManagementSystem.Models;
 
 namespace LibraryManagementSystem.Services
 {
     public class BookService
     {
+        private readonly IBookRepository repository;
+
+        public BookService(IBookRepository repository)
+        {
+            if (repository == null)
+                throw new ArgumentNullException("repository");
+
+            this.repository = repository;
+        }
+
+        public Book GetById(int bookId)
+        {
+            AuthorizationGuard.Require("BOOK_VIEW");
+            if (bookId <= 0)
+                throw new ArgumentException("A valid book ID is required.");
+
+            return repository.GetById(bookId);
+        }
+
         public List<Book> GetAll()
         {
-            return TemporaryLibraryData.Books.Select(ToModel).ToList();
+            AuthorizationGuard.Require("BOOK_VIEW");
+            return repository.GetAll();
         }
 
         public List<Book> Search(string searchTerm)
         {
+            AuthorizationGuard.Require("BOOK_VIEW");
             if (string.IsNullOrWhiteSpace(searchTerm))
                 return GetAll();
 
-            string term = searchTerm.Trim().ToLower();
-            return GetAll().Where(book =>
-                (book.ISBN ?? string.Empty).ToLower().Contains(term) ||
-                (book.Title ?? string.Empty).ToLower().Contains(term) ||
-                (book.Author ?? string.Empty).ToLower().Contains(term) ||
-                (book.Publisher ?? string.Empty).ToLower().Contains(term) ||
-                (book.Category ?? string.Empty).ToLower().Contains(term)).ToList();
+            return repository.Search(searchTerm.Trim());
         }
 
         public void Add(Book book)
         {
+            AuthorizationGuard.Require("BOOK_CREATE");
             Validate(book);
+            repository.Add(book);
+        }
 
-            if (TemporaryLibraryData.Books.Any(item => string.Equals(item.ISBN, book.ISBN, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("A book with this ISBN already exists.");
+        public void Add(Book book, int initialCopyCount)
+        {
+            AuthorizationGuard.Require("BOOK_CREATE");
+            Validate(book);
+            if (initialCopyCount < 0 || initialCopyCount > 1000)
+                throw new ArgumentException("The number of copies must be between 0 and 1,000.");
 
-            TemporaryLibraryData.Books.Add(ToRecord(book));
+            repository.Add(book, initialCopyCount);
         }
 
         public void Update(Book book)
         {
+            AuthorizationGuard.Require("BOOK_UPDATE");
             Validate(book);
+            if (book.BookId <= 0)
+                throw new ArgumentException("A valid book ID is required.");
 
-            BookRecord existing = TemporaryLibraryData.Books.FirstOrDefault(item => item.ISBN == book.ISBN);
-            if (existing == null)
-                throw new InvalidOperationException("The book could not be found.");
-
-            existing.Title = book.Title;
-            existing.Author = book.Author;
-            existing.Publisher = book.Publisher;
-            existing.IsBorrowed = book.IsBorrowed;
+            repository.Update(book);
         }
 
-        public void Update(string existingIsbn, Book book)
+        public void Deactivate(int bookId)
         {
-            Validate(book);
+            AuthorizationGuard.Require("BOOK_DELETE");
+            if (bookId <= 0)
+                throw new ArgumentException("A valid book ID is required.");
 
-            BookRecord existing = TemporaryLibraryData.Books.FirstOrDefault(item => item.ISBN == existingIsbn);
-            if (existing == null)
-                throw new InvalidOperationException("The book could not be found.");
-
-            if (!string.Equals(existingIsbn, book.ISBN, StringComparison.OrdinalIgnoreCase) &&
-                TemporaryLibraryData.Books.Any(item => string.Equals(item.ISBN, book.ISBN, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("A book with this ISBN already exists.");
-
-            BookRecord replacement = ToRecord(book);
-            existing.ISBN = replacement.ISBN;
-            existing.Title = replacement.Title;
-            existing.Category = replacement.Category;
-            existing.Author = replacement.Author;
-            existing.Publisher = replacement.Publisher;
-            existing.PublicationYear = replacement.PublicationYear;
-            existing.Edition = replacement.Edition;
-            existing.Description = replacement.Description;
+            repository.Deactivate(bookId);
         }
 
-        public void Delete(string isbn)
+        public List<Category> GetCategories()
         {
-            BookRecord existing = TemporaryLibraryData.Books.FirstOrDefault(item => item.ISBN == isbn);
-            if (existing == null)
-                throw new InvalidOperationException("The book could not be found.");
+            AuthorizationGuard.Require("BOOK_VIEW");
+            return repository.GetCategories();
+        }
 
-            if (existing.IsBorrowed)
-                throw new InvalidOperationException("A borrowed book cannot be deleted.");
+        public List<Author> GetAuthors()
+        {
+            AuthorizationGuard.Require("BOOK_VIEW");
+            return repository.GetAuthors();
+        }
 
-            TemporaryLibraryData.Books.Remove(existing);
+        public List<Publisher> GetPublishers()
+        {
+            AuthorizationGuard.Require("BOOK_VIEW");
+            return repository.GetPublishers();
         }
 
         private static void Validate(Book book)
@@ -93,38 +104,24 @@ namespace LibraryManagementSystem.Services
                 throw new ArgumentException("ISBN is required.");
             if (string.IsNullOrWhiteSpace(book.Title))
                 throw new ArgumentException("Book title is required.");
-        }
 
-        private static Book ToModel(BookRecord record)
-        {
-            return new Book
+            if (!string.IsNullOrWhiteSpace(book.PublicationYear))
             {
-                ISBN = record.ISBN,
-                Title = record.Title,
-                Category = record.Category,
-                Author = record.Author,
-                Publisher = record.Publisher,
-                PublicationYear = record.PublicationYear,
-                Edition = record.Edition,
-                Description = record.Description,
-                IsBorrowed = record.IsBorrowed
-            };
-        }
+                int publicationYear;
+                if (!int.TryParse(book.PublicationYear.Trim(), out publicationYear) || publicationYear < 1000 || publicationYear > 9999)
+                    throw new ArgumentException("Publication year must be a valid four-digit year.");
+            }
 
-        private static BookRecord ToRecord(Book book)
-        {
-            return new BookRecord
-            {
-                ISBN = book.ISBN.Trim(),
-                Title = book.Title.Trim(),
-                Category = book.Category,
-                Author = book.Author,
-                Publisher = book.Publisher,
-                PublicationYear = book.PublicationYear,
-                Edition = book.Edition,
-                Description = book.Description,
-                IsBorrowed = book.IsBorrowed
-            };
+            if (!book.CategoryId.HasValue || book.CategoryId.Value <= 0)
+                throw new ArgumentException("A category is required.");
+
+            List<int> authorIds = book.AuthorIds == null
+                ? new List<int>()
+                : book.AuthorIds.Where(authorId => authorId > 0).Distinct().ToList();
+            if (authorIds.Count == 0 && book.AuthorId.HasValue && book.AuthorId.Value > 0)
+                authorIds.Add(book.AuthorId.Value);
+            if (authorIds.Count == 0)
+                throw new ArgumentException("An author is required.");
         }
     }
 }

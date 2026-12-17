@@ -1,101 +1,68 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
+using System.Net.Mail;
+using LibraryManagementSystem.Interfaces;
 using LibraryManagementSystem.Models;
 
 namespace LibraryManagementSystem.Services
 {
     public class MemberService
     {
-        public List<Member> GetAll()
+        private readonly IMemberRepository repository;
+
+        public MemberService(IMemberRepository repository)
         {
-            return TemporaryLibraryData.Members.Select(ToModel).ToList();
+            if (repository == null) throw new ArgumentNullException("repository");
+            this.repository = repository;
         }
+
+        public List<Member> GetAll() { AuthorizationGuard.Require("MEMBER_VIEW"); return repository.GetAll(); }
+        public Member GetById(int memberId) { AuthorizationGuard.Require("MEMBER_VIEW"); return repository.GetById(memberId); }
 
         public List<Member> Search(string searchTerm)
         {
-            if (string.IsNullOrWhiteSpace(searchTerm))
-                return GetAll();
-
-            string term = searchTerm.Trim().ToLower();
-            return GetAll().Where(member =>
-                (member.MemberNumber ?? string.Empty).ToLower().Contains(term) ||
-                (member.FullName ?? string.Empty).ToLower().Contains(term) ||
-                (member.Email ?? string.Empty).ToLower().Contains(term) ||
-                (member.ContactNumber ?? string.Empty).ToLower().Contains(term)).ToList();
+            AuthorizationGuard.Require("MEMBER_VIEW");
+            return string.IsNullOrWhiteSpace(searchTerm) ? GetAll() : repository.Search(searchTerm.Trim());
         }
 
         public void Add(Member member)
         {
-            Validate(member);
-
-            if (TemporaryLibraryData.Members.Any(item => string.Equals(item.MemberNumber, member.MemberNumber, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("A member with this member number already exists.");
-
-            TemporaryLibraryData.Members.Add(ToRecord(member));
+            AuthorizationGuard.Require("MEMBER_CREATE");
+            Validate(member, false);
+            repository.Add(member);
         }
 
-        public void Update(string existingMemberNumber, Member member)
+        public void Update(Member member)
         {
-            Validate(member);
-
-            MemberRecord existing = TemporaryLibraryData.Members.FirstOrDefault(item => item.MemberNumber == existingMemberNumber);
-            if (existing == null)
-                throw new InvalidOperationException("The member could not be found.");
-
-            if (!string.Equals(existingMemberNumber, member.MemberNumber, StringComparison.OrdinalIgnoreCase) &&
-                TemporaryLibraryData.Members.Any(item => string.Equals(item.MemberNumber, member.MemberNumber, StringComparison.OrdinalIgnoreCase)))
-                throw new InvalidOperationException("A member with this member number already exists.");
-
-            existing.MemberNumber = member.MemberNumber.Trim();
-            existing.Name = member.FullName;
-            existing.Status = member.Status;
+            AuthorizationGuard.Require("MEMBER_UPDATE");
+            Validate(member, true);
+            repository.Update(member);
         }
 
-        public void Delete(string memberNumber)
+        public void Deactivate(int memberId)
         {
-            MemberRecord existing = TemporaryLibraryData.Members.FirstOrDefault(item => item.MemberNumber == memberNumber);
-            if (existing == null)
-                throw new InvalidOperationException("The member could not be found.");
-
-            if (TemporaryLibraryData.Loans.Any(loan => loan.Member == existing && !loan.ReturnDate.HasValue))
-                throw new InvalidOperationException("A member with an active loan cannot be deleted.");
-
-            TemporaryLibraryData.Members.Remove(existing);
+            AuthorizationGuard.Require("MEMBER_DELETE");
+            if (memberId <= 0) throw new ArgumentException("A valid member ID is required.");
+            repository.Deactivate(memberId);
         }
 
-        private static void Validate(Member member)
+        private static void Validate(Member member, bool updating)
         {
-            if (member == null)
-                throw new ArgumentNullException("member");
-            if (string.IsNullOrWhiteSpace(member.MemberNumber))
-                throw new ArgumentException("Member number is required.");
-            if (string.IsNullOrWhiteSpace(member.FirstName))
-                throw new ArgumentException("First name is required.");
-            if (string.IsNullOrWhiteSpace(member.LastName))
-                throw new ArgumentException("Last name is required.");
-        }
-
-        private static Member ToModel(MemberRecord record)
-        {
-            string[] nameParts = (record.Name ?? string.Empty).Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
-            return new Member
+            if (member == null) throw new ArgumentNullException("member");
+            if (updating && member.MemberId <= 0) throw new ArgumentException("A valid member ID is required.");
+            if (string.IsNullOrWhiteSpace(member.MemberNumber)) throw new ArgumentException("Member number is required.");
+            if (member.MemberNumber.Trim().Length > 50) throw new ArgumentException("Member number cannot exceed 50 characters.");
+            if (string.IsNullOrWhiteSpace(member.FirstName)) throw new ArgumentException("First name is required.");
+            if (string.IsNullOrWhiteSpace(member.LastName)) throw new ArgumentException("Last name is required.");
+            if (string.IsNullOrWhiteSpace(member.MemberType)) throw new ArgumentException("Member type is required.");
+            if (member.RegistrationDate == DateTime.MinValue) throw new ArgumentException("Registration date is required.");
+            if (member.Status != "Active" && member.Status != "Inactive" && member.Status != "Suspended")
+                throw new ArgumentException("Member status must be Active, Inactive, or Suspended.");
+            if (!string.IsNullOrWhiteSpace(member.Email))
             {
-                MemberNumber = record.MemberNumber,
-                FirstName = nameParts.Length > 0 ? nameParts[0] : string.Empty,
-                LastName = nameParts.Length > 1 ? nameParts[nameParts.Length - 1] : string.Empty,
-                Status = record.Status
-            };
-        }
-
-        private static MemberRecord ToRecord(Member member)
-        {
-            return new MemberRecord
-            {
-                MemberNumber = member.MemberNumber.Trim(),
-                Name = member.FullName,
-                Status = string.IsNullOrWhiteSpace(member.Status) ? "Active" : member.Status
-            };
+                try { new MailAddress(member.Email.Trim()); }
+                catch (FormatException) { throw new ArgumentException("Please enter a valid email address."); }
+            }
         }
     }
 }

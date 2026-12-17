@@ -1,366 +1,220 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Linq;
 using System.Windows.Forms;
+using LibraryManagementSystem.DBContext;
+using LibraryManagementSystem.Models;
+using LibraryManagementSystem.Services;
 
 namespace LibraryManagementSystem
 {
     public partial class DashboardForm : Form
     {
-        public DashboardForm()
+        private readonly BookService books = new BookService(new BookRepository());
+        private readonly BookCopyService copies = new BookCopyService(new BookCopyRepository(), new BookRepository());
+        private readonly MemberService members = new MemberService(new MemberRepository());
+        private readonly LoanService loans = new LoanService();
+        private readonly FineService fines = new FineService();
+        private readonly Action<string> navigate;
+        private readonly bool embedded;
+        private const string Unavailable = "\u2014";
+        private const int ChartDays = 7;
+        private int[] borrowingsPerDay;
+
+        public DashboardForm() : this(false, null) { }
+        public DashboardForm(bool embedded) : this(embedded, null) { }
+        public DashboardForm(bool embedded, Action<string> navigate)
         {
+            this.embedded = embedded; this.navigate = navigate;
             InitializeComponent();
-            ApplyModernTheme();
+            ConfigureDashboard();
         }
 
-        private static readonly Color Navy = Color.FromArgb(23, 43, 77);
-        private static readonly Color NavyLight = Color.FromArgb(36, 61, 101);
-        private static readonly Color Gold = Color.FromArgb(197, 160, 74);
-        private static readonly Color GoldLight = Color.FromArgb(224, 194, 119);
-        private static readonly Color Canvas = Color.FromArgb(247, 245, 240);
-        private static readonly Color Ink = Color.FromArgb(23, 43, 77);
-        private static readonly Color Muted = Color.FromArgb(105, 112, 123);
-        private static readonly Color Border = Color.FromArgb(218, 220, 224);
-
-        private void ApplyModernTheme()
+        private void ConfigureDashboard()
         {
-            SuspendLayout();
+            Text = "Bonga LMS";
+            lblWelcomeMessage.Text = "Welcome, " + UserSession.DisplayName + "     " + UserSession.Role + "     " + DateTime.Now.ToString("MMMM dd, yyyy  hh:mm tt");
+            if (embedded) pnlHeader.Visible = false;
+            lblChartLegend.Text = "Gold bars: borrowings per day";
+            btnQuickAddBook.Enabled = UserSession.HasPermission("BOOK_CREATE");
+            btnQuickViewBooks.Enabled = UserSession.HasPermission("BOOK_VIEW");
+            btnQuickBorrow.Enabled = UserSession.HasPermission("LOAN_CREATE");
+            btnQuickReturn.Enabled = UserSession.HasPermission("LOAN_RETURN");
+            ConfigureGrid(dgvPopular);
+            ConfigureGrid(dgvRecent);
+            ConfigureGrid(dgvOverdue);
+            LoadDashboardData();
+        }
 
-            BackColor = Canvas;
-            Font = new Font("Segoe UI", 10F, FontStyle.Regular);
-            Text = "Library Management System - Bonga_LMS";
-            FormBorderStyle = FormBorderStyle.Sizable;
-            MaximizeBox = true;
-            MinimizeBox = true;
+        private static void ConfigureGrid(DataGridView grid)
+        {
+            grid.RowTemplate.Height = 32;
+            grid.ColumnHeadersHeight = 36;
+            grid.Font = AppTheme.FontSmall;
+            grid.ColumnHeadersDefaultCellStyle.Font = AppTheme.FontSmall;
+            grid.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+            grid.ColumnHeadersDefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+        }
 
-            pnlSidebar.BackColor = Navy;
-            pnlSidebar.Width = 244;
-            pnlSidebar.Padding = new Padding(12, 0, 12, 0);
-
-            lblSidebarTitle.Text = "BONGA LMS";
-            lblSidebarTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-            lblSidebarTitle.ForeColor = GoldLight;
-            lblSidebarTitle.Location = new Point(20, 22);
-            lblSidebarTitle.Size = new Size(196, 34);
-
-            pnlMain.BackColor = Canvas;
-            pnlMain.Padding = new Padding(24, 20, 24, 24);
-            pnlHeader.BackColor = Navy;
-            pnlHeader.Location = new Point(24, 20);
-            pnlHeader.Size = new Size(936, 106);
-
-            lblTitle.Text = "Dashboard";
-            lblTitle.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
-            lblTitle.ForeColor = Color.White;
-            lblTitle.Location = new Point(24, 17);
-
-            lblSubtitle.Text = "Library Management Overview";
-            lblSubtitle.Font = new Font("Segoe UI", 10.5F, FontStyle.Regular);
-            lblSubtitle.ForeColor = Color.FromArgb(204, 218, 238);
-            lblSubtitle.Location = new Point(26, 62);
-
-            lblWelcomeMessage.Text = "Welcome back, Admin  •  Library overview";
-            lblWelcomeMessage.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-            lblWelcomeMessage.ForeColor = GoldLight;
-            lblWelcomeMessage.AutoSize = false;
-            lblWelcomeMessage.TextAlign = ContentAlignment.MiddleRight;
-            lblWelcomeMessage.Location = new Point(570, 36);
-            lblWelcomeMessage.Size = new Size(335, 30);
-
-            pnlStatistics.BackColor = Canvas;
-            pnlStatistics.Location = new Point(24, 146);
-            pnlStatistics.Size = new Size(936, 136);
-
-            StyleStatCard(pnlStatCard1, lblStat1Value, lblStat1Title, "\u25A3  Total Books", Gold);
-            StyleStatCard(pnlStatCard2, lblStat2Value, lblStat2Title, "\u25CF  Total Members", NavyLight);
-            StyleStatCard(pnlStatCard3, lblStat3Value, lblStat3Title, "\u21C4  Borrowed Books", Gold);
-            StyleStatCard(pnlStatCard4, lblStat4Value, lblStat4Title, "\u26A0  Overdue Books", NavyLight);
-
-            pnlRecentActivity.Location = new Point(24, 306);
-            pnlRecentActivity.Size = new Size(450, 220);
-            pnlPopularBooks.Location = new Point(510, 306);
-            pnlPopularBooks.Size = new Size(450, 220);
-            StyleContentPanel(pnlRecentActivity, lblRecentActivityTitle, lblRecentActivityEmpty,
-                "\u25A4  Recent Activity", "No recent activity to display.");
-            StyleContentPanel(pnlPopularBooks, lblPopularBooksTitle, lblPopularBooksEmpty,
-                "\u2605  Popular Books", "No popular books to display.");
-
-            var navigation = new Dictionary<Button, string>
+        private void btnQuickAddBook_Click(object sender, EventArgs e)
+        {
+            if (!UserSession.HasPermission("BOOK_CREATE"))
             {
-                { btnDashboard, "\u2302  Dashboard" },
-                { btnBooks, "\u25A4  Books" },
-                { btnCategories, "\u25A6  Book Categories" },
-                { btnAuthors, "\u25CF  Authors" },
-                { btnPublishers, "\u25A5  Publishers" },
-                { btnMembers, "\u263B  Members" },
-                { btnBorrowBooks, "\u2197  Borrow Books" },
-                { btnReturnBooks, "\u2199  Return Books" },
-                { btnReports, "\u25A5  Reports" },
-                { btnSettings, "\u2699  Settings" }
-            };
-
-            btnFinesPayments.Visible = false;
-            btnReservations.Visible = false;
-            btnUserManagement.Visible = false;
-
-            int navigationY = 76;
-            foreach (var item in navigation)
-            {
-                StyleNavigationButton(item.Key, item.Value, item.Key == btnDashboard);
-                item.Key.Location = new Point(18, navigationY);
-                navigationY += 44;
-            }
-
-            btnLogout.Text = "\u21E5  Logout";
-            btnLogout.Location = new Point(18, 704);
-            btnLogout.Size = new Size(200, 42);
-            btnLogout.BackColor = NavyLight;
-            btnLogout.ForeColor = Color.White;
-            btnLogout.FlatStyle = FlatStyle.Flat;
-            btnLogout.FlatAppearance.BorderColor = Gold;
-            btnLogout.FlatAppearance.BorderSize = 1;
-            btnLogout.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            btnLogout.Anchor = AnchorStyles.Left | AnchorStyles.Bottom;
-
-            Resize += DashboardForm_Resize;
-            LayoutDashboard();
-
-            ResumeLayout(true);
-        }
-
-        private void DashboardForm_Resize(object sender, EventArgs e)
-        {
-            LayoutDashboard();
-        }
-
-        private void LayoutDashboard()
-        {
-            if (pnlMain == null || pnlHeader == null || pnlStatistics == null)
+                MessageBox.Show("You are not authorized to add books.", "Access denied", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
-
-            int contentWidth = Math.Max(936, pnlMain.ClientSize.Width - 48);
-            int cardGap = 18;
-            int cardWidth = (contentWidth - (cardGap * 3)) / 4;
-
-            pnlHeader.Location = new Point(24, 20);
-            pnlHeader.Size = new Size(contentWidth, 106);
-            lblWelcomeMessage.Location = new Point(Math.Max(570, contentWidth - 365), 36);
-
-            pnlStatistics.Location = new Point(24, 146);
-            pnlStatistics.Size = new Size(contentWidth, 136);
-
-            Panel[] cards = { pnlStatCard1, pnlStatCard2, pnlStatCard3, pnlStatCard4 };
-            for (int i = 0; i < cards.Length; i++)
-            {
-                cards[i].Location = new Point(i * (cardWidth + cardGap), 0);
-                cards[i].Size = new Size(cardWidth, 124);
             }
-
-            int lowerGap = 18;
-            int lowerWidth = (contentWidth - lowerGap) / 2;
-            pnlRecentActivity.Location = new Point(24, 306);
-            pnlRecentActivity.Size = new Size(lowerWidth, 220);
-            pnlPopularBooks.Location = new Point(24 + lowerWidth + lowerGap, 306);
-            pnlPopularBooks.Size = new Size(lowerWidth, 220);
-        }
-
-        private void StyleNavigationButton(Button button, string text, bool active)
-        {
-            button.Text = text;
-            button.Location = new Point(18, button == btnDashboard ? 76 : button.Location.Y + 10);
-            button.Size = new Size(200, 38);
-            button.Margin = new Padding(0, 0, 0, 6);
-            button.Font = new Font("Segoe UI", 10F, active ? FontStyle.Bold : FontStyle.Regular);
-            button.TextAlign = ContentAlignment.MiddleLeft;
-            button.Padding = new Padding(13, 0, 4, 0);
-            button.ForeColor = Color.White;
-            button.BackColor = active ? NavyLight : Navy;
-            button.FlatStyle = FlatStyle.Flat;
-            button.FlatAppearance.BorderSize = 0;
-            button.Cursor = Cursors.Hand;
-            button.Tag = active;
-            button.MouseEnter += NavigationButton_MouseEnter;
-            button.MouseLeave += NavigationButton_MouseLeave;
-            button.Paint += NavigationButton_Paint;
-        }
-
-        private void NavigationButton_Paint(object sender, PaintEventArgs e)
-        {
-            Button button = sender as Button;
-            if (button != null && button.Tag is bool && (bool)button.Tag)
+            NavigateOrOpen("Add Books", () =>
             {
-                using (Brush brush = new SolidBrush(Gold))
-                    e.Graphics.FillRectangle(brush, 0, 0, 4, button.Height);
-            }
+                using (BooksForm form = new BooksForm())
+                {
+                    form.Shown += (s, args) => form.ShowAddBook();
+                    form.ShowDialog(this);
+                }
+                LoadDashboardData();
+            });
         }
 
-        private void NavigationButton_MouseEnter(object sender, EventArgs e)
+        private void btnQuickViewBooks_Click(object sender, EventArgs e) { NavigateOrOpen("Search Books", () => { using (BooksForm form = new BooksForm()) form.ShowDialog(this); }); }
+        private void btnQuickBorrow_Click(object sender, EventArgs e) { NavigateOrOpen("Borrowing", () => { using (LoansForm form = new LoansForm()) form.ShowDialog(this); }); }
+        private void btnQuickReturn_Click(object sender, EventArgs e) { NavigateOrOpen("Return Book", () => { using (ReturnBookForm form = new ReturnBookForm()) form.ShowDialog(this); }); }
+
+        private void NavigateOrOpen(string page, Action legacyAction)
         {
-            Button button = sender as Button;
-            if (button != null && !(button.Tag is bool && (bool)button.Tag))
-                button.BackColor = NavyLight;
+            if (embedded && navigate != null) navigate(page); else legacyAction();
         }
 
-        private void NavigationButton_MouseLeave(object sender, EventArgs e)
+        private static bool Is(string value, string expected)
         {
-            Button button = sender as Button;
-            if (button != null && !(button.Tag is bool && (bool)button.Tag))
-                button.BackColor = Navy;
+            return string.Equals(value, expected, StringComparison.OrdinalIgnoreCase);
         }
 
-        private void StyleStatCard(Panel card, Label value, Label title, string titleText, Color accent)
+        private static bool IsOpenOverdue(Loan loan)
         {
-            card.BackColor = Color.White;
-            card.BorderStyle = BorderStyle.FixedSingle;
-            card.Size = new Size(222, 124);
-            card.Padding = new Padding(16, 12, 10, 10);
-            card.Tag = accent;
-            card.Paint += StatCard_Paint;
-            card.Controls.SetChildIndex(value, 0);
-            card.Controls.SetChildIndex(title, 1);
-            value.Font = new Font("Segoe UI", 27F, FontStyle.Bold);
-            value.ForeColor = accent;
-            value.Location = new Point(16, 14);
-            title.Text = titleText;
-            title.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
-            title.ForeColor = Muted;
-            title.Location = new Point(17, 84);
+            return (Is(loan.Status, "Active") || Is(loan.Status, "Overdue")) && loan.DueDate.Date < DateTime.Today;
         }
 
-        private void StatCard_Paint(object sender, PaintEventArgs e)
+        private void SetMetric(StatCard card, Exception error, Func<string> value, string name)
         {
-            Panel card = sender as Panel;
-            if (card == null)
-                return;
-
-            Color accent = card.Tag is Color ? (Color)card.Tag : Gold;
-            using (Pen borderPen = new Pen(Border))
-            using (Brush accentBrush = new SolidBrush(accent))
+            if (error == null)
             {
-                e.Graphics.DrawRectangle(borderPen, 0, 0, card.Width - 1, card.Height - 1);
-                e.Graphics.FillRectangle(accentBrush, 0, 0, 5, card.Height);
+                try { card.Value = value(); dataTip.SetToolTip(card, "Loaded from the database: " + name + "."); return; }
+                catch (Exception ex) { error = ex; }
             }
+            card.Value = Unavailable;
+            dataTip.SetToolTip(card, error is UnauthorizedAccessException ? name + " unavailable: " + error.Message : name + " database query failed: " + error.Message);
         }
 
-        private void StyleContentPanel(Panel panel, Label title, Label empty, string titleText, string emptyText)
+        private void LoadDashboardData()
         {
-            panel.BackColor = Color.White;
-            panel.BorderStyle = BorderStyle.FixedSingle;
-            panel.Paint += ContentPanel_Paint;
-            title.Text = titleText;
-            title.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
-            title.ForeColor = Ink;
-            title.Location = new Point(18, 16);
+            Exception bookError = null, copyError = null, memberError = null, loanError = null, fineError = null;
+            List<Book> bookData = null; List<BookCopy> copyData = null; List<Member> memberData = null; List<Loan> loanData = null; FineSummary fineData = null;
+            try { bookData = books.GetAll(); } catch (Exception ex) { bookError = ex; }
+            try { copyData = copies.GetAll(); } catch (Exception ex) { copyError = ex; }
+            try { memberData = members.GetAll(); } catch (Exception ex) { memberError = ex; }
+            try { loanData = loans.GetAll(); } catch (Exception ex) { loanError = ex; }
+            try { fineData = fines.GetSummary(); } catch (Exception ex) { fineError = ex; }
+
+            SetMetric(statTotalBooks, bookError, () => bookData.Count.ToString("N0"), "Total books");
+            SetMetric(statAvailableBooks, copyError, () => copyData.Count(x => Is(x.AvailabilityStatus, "Available")).ToString("N0"), "Available book copies");
+            SetMetric(statBorrowedBooks, copyError, () => copyData.Count(x => Is(x.AvailabilityStatus, "Borrowed")).ToString("N0"), "Borrowed book copies");
+            SetMetric(statOverdueBooks, loanError, () => loanData.Count(IsOpenOverdue).ToString("N0"), "Overdue loans");
+            SetMetric(statTotalMembers, memberError, () => memberData.Count.ToString("N0"), "Total members");
+            SetMetric(statUnpaidFines, fineError, () => "?" + fineData.OutstandingBalance.ToString("N2"), "Unpaid fines");
+
+            FillPopular(loanData, loanError);
+            FillRecent(loanData, loanError);
+            FillOverdue(loanData, loanError);
+            FillChartData(loanData);
+        }
+
+        private void ShowRows(DataGridView grid, Label empty, bool hasRows, string emptyText)
+        {
+            grid.Visible = hasRows;
             empty.Text = emptyText;
-            empty.Font = new Font("Segoe UI", 10F, FontStyle.Italic);
-            empty.ForeColor = Muted;
-            empty.Location = new Point(18, 103);
+            empty.Visible = !hasRows;
         }
 
-        private void ContentPanel_Paint(object sender, PaintEventArgs e)
+        private static string UnavailableText(Exception error)
         {
-            Panel panel = sender as Panel;
-            if (panel == null)
+            return error is UnauthorizedAccessException ? "Not available for your account." : "Data could not be loaded.";
+        }
+
+        private void FillPopular(List<Loan> loanData, Exception error)
+        {
+            dgvPopular.Rows.Clear();
+            if (error == null)
+                foreach (var item in loanData.GroupBy(x => x.BookTitle).OrderByDescending(x => x.Count()).Take(5))
+                    dgvPopular.Rows.Add(item.Key, item.Count());
+            ShowRows(dgvPopular, lblPopularEmpty, dgvPopular.Rows.Count > 0, error != null ? UnavailableText(error) : "No borrowing records yet.");
+        }
+
+        private void FillRecent(List<Loan> loanData, Exception error)
+        {
+            dgvRecent.Rows.Clear();
+            if (error == null)
+                foreach (Loan loan in loanData.OrderByDescending(x => x.BorrowDate).Take(8))
+                    dgvRecent.Rows.Add(loan.BorrowDate.ToString("yyyy-MM-dd"), loan.MemberName, loan.BookTitle, loan.Status);
+            ShowRows(dgvRecent, lblRecentEmpty, dgvRecent.Rows.Count > 0, error != null ? UnavailableText(error) : "No transactions yet.");
+        }
+
+        private void FillOverdue(List<Loan> loanData, Exception error)
+        {
+            dgvOverdue.Rows.Clear();
+            if (error == null)
+                foreach (Loan loan in loanData.Where(IsOpenOverdue).OrderBy(x => x.DueDate).Take(8))
+                    dgvOverdue.Rows.Add(loan.MemberName, loan.BookTitle, loan.DueDate.ToString("yyyy-MM-dd"), (DateTime.Today - loan.DueDate.Date).Days);
+            ShowRows(dgvOverdue, lblOverdueEmpty, dgvOverdue.Rows.Count > 0, error != null ? UnavailableText(error) : "No overdue loans.");
+        }
+
+        private void FillChartData(List<Loan> loanData)
+        {
+            if (loanData == null) { borrowingsPerDay = null; pnlChart.Invalidate(); return; }
+            int[] counts = new int[ChartDays];
+            DateTime start = DateTime.Today.AddDays(-(ChartDays - 1));
+            foreach (Loan loan in loanData)
+            {
+                int index = (loan.BorrowDate.Date - start).Days;
+                if (index >= 0 && index < ChartDays) counts[index]++;
+            }
+            borrowingsPerDay = counts;
+            pnlChart.Invalidate();
+        }
+
+        private void pnlChart_Paint(object sender, PaintEventArgs e)
+        {
+            Rectangle bounds = pnlChart.DisplayRectangle;
+            Rectangle area = new Rectangle(bounds.Left + 28, bounds.Top + 48, Math.Max(1, bounds.Width - 56), Math.Max(1, bounds.Height - 48 - 38));
+            TextFormatFlags center = TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine;
+            if (borrowingsPerDay == null)
+            {
+                TextRenderer.DrawText(e.Graphics, "Chart data could not be loaded.", AppTheme.FontBody, area, AppTheme.TextMuted, center);
                 return;
-
-            using (Pen pen = new Pen(Border))
-                e.Graphics.DrawRectangle(pen, 0, 0, panel.Width - 1, panel.Height - 1);
-        }
-
-        private void DashboardForm_Load(object sender, EventArgs e)
-        {
-            // Form is ready, dashboard content is displayed by default
-        }
-
-        private void btnDashboard_Click(object sender, EventArgs e)
-        {
-            // Dashboard button clicked - display dashboard view
-            ShowDashboardContent();
-        }
-
-        private void btnBooks_Click(object sender, EventArgs e)
-        {
-            BooksForm booksForm = new BooksForm();
-            booksForm.ShowDialog();
-        }
-
-        private void btnCategories_Click(object sender, EventArgs e)
-        {
-            CategoriesForm categoriesForm = new CategoriesForm();
-            categoriesForm.ShowDialog();
-        }
-
-        private void btnAuthors_Click(object sender, EventArgs e)
-        {
-            AuthorsForm authorsForm = new AuthorsForm();
-            authorsForm.ShowDialog();
-        }
-
-        private void btnPublishers_Click(object sender, EventArgs e)
-        {
-            PublishersForm publishersForm = new PublishersForm();
-            publishersForm.ShowDialog();
-        }
-
-        private void btnMembers_Click(object sender, EventArgs e)
-        {
-            MembersForm membersForm = new MembersForm();
-            membersForm.ShowDialog();
-        }
-
-        private void btnBorrowBooks_Click(object sender, EventArgs e)
-        {
-            new BorrowReturnForm(false).ShowDialog();
-        }
-
-        private void btnReturnBooks_Click(object sender, EventArgs e)
-        {
-            new BorrowReturnForm(true).ShowDialog();
-        }
-
-        private void btnReservations_Click(object sender, EventArgs e)
-        {
-            MessageBox.Show("Reservations module is not yet available.", "Coming Soon", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void btnFinesPayments_Click(object sender, EventArgs e)
-        {
-            MessageBox.Show("Fines and Payments module is not yet available.", "Coming Soon", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void btnReports_Click(object sender, EventArgs e)
-        {
-            new ReportsForm().ShowDialog();
-        }
-
-        private void btnUserManagement_Click(object sender, EventArgs e)
-        {
-            MessageBox.Show("User Management module is not yet available.", "Coming Soon", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void btnSettings_Click(object sender, EventArgs e)
-        {
-            new SettingsForm().ShowDialog();
-        }
-
-        private void btnLogout_Click(object sender, EventArgs e)
-        {
-            // Close this form and return to login
-            LoginForm loginForm = new LoginForm();
-            this.Hide();
-            loginForm.ShowDialog();
-            this.Close();
-        }
-         
-        private void ShowDashboardContent()
-        {
-            // Dashboard content is always visible by default
-            MessageBox.Show("Displaying Dashboard view.", "Dashboard", MessageBoxButtons.OK, MessageBoxIcon.Information);
-        }
-
-        private void pnlMain_Paint(object sender, PaintEventArgs e)
-        {
-
+            }
+            e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            int max = Math.Max(1, borrowingsPerDay.Max());
+            int labelHeight = 20;
+            int plotHeight = Math.Max(1, area.Height - labelHeight - 18);
+            int baseline = area.Top + 18 + plotHeight;
+            int slot = area.Width / ChartDays;
+            int barWidth = Math.Max(8, Math.Min(48, slot - 16));
+            using (Pen axis = new Pen(AppTheme.Border))
+                e.Graphics.DrawLine(axis, area.Left, baseline, area.Right, baseline);
+            for (int i = 0; i < ChartDays; i++)
+            {
+                int barHeight = (int)Math.Round(plotHeight * (borrowingsPerDay[i] / (double)max));
+                int left = area.Left + i * slot + (slot - barWidth) / 2;
+                Rectangle bar = new Rectangle(left, baseline - barHeight, barWidth, barHeight);
+                if (barHeight > 0)
+                    using (GraphicsPath path = AppTheme.CreateRoundedPath(bar, Math.Min(6, barHeight)))
+                    using (SolidBrush brush = new SolidBrush(AppTheme.Gold))
+                        e.Graphics.FillPath(brush, path);
+                Rectangle valueRect = new Rectangle(left - 10, baseline - barHeight - 18, barWidth + 20, 16);
+                TextRenderer.DrawText(e.Graphics, borrowingsPerDay[i].ToString(), AppTheme.FontSmall, valueRect, AppTheme.Navy, center);
+                Rectangle dayRect = new Rectangle(area.Left + i * slot, baseline + 2, slot, labelHeight);
+                TextRenderer.DrawText(e.Graphics, DateTime.Today.AddDays(i - (ChartDays - 1)).ToString("MMM dd"), AppTheme.FontSmall, dayRect, AppTheme.TextMuted, center);
+            }
         }
     }
 }

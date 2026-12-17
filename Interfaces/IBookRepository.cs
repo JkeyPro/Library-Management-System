@@ -5,10 +5,15 @@ namespace LibraryManagementSystem.Interfaces
 {
     public interface IBookRepository
     {
-        void Add(Book book);
         List<Book> GetAll();
         Book GetById(int bookId);
+        List<Book> Search(string searchTerm);
+        void Add(Book book);
+        void Add(Book book, int initialCopyCount);
         void Update(Book book);
-        void Delete(int bookId);
+        void Deactivate(int bookId);
+        List<Category> GetCategories();
+        List<Author> GetAuthors();
+        List<Publisher> GetPublishers();
     }
 }
